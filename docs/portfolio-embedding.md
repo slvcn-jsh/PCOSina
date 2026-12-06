@@ -68,6 +68,26 @@ Root Directory in the Build Step** project setting, and provide Python for that
 existing build check. `web/vercel.json` publishes `dist`. A different static host
 must explicitly apply the same response headers if it does not support `_headers`.
 
+The current independent `pcosina-preview` Vercel project can also use the locally
+verified build, avoiding a second remote build and its Python/root-directory
+requirements. From the repository root, run:
+
+```powershell
+cd web
+npm test
+npm run build
+cd ..
+python scripts/prepare_portfolio_hosting.py
+cd web
+npx vercel deploy --prebuilt --prod --scope joshua-salvacions-projects
+```
+
+The packager reads the checked-in response headers and copies only `web/dist`
+into the ignored Build Output API v3 artifact. Existing output is retained as a
+local backup. Link this directory to the existing `pcosina-preview` project
+before deploying; never deploy from the Android repository root. Local Firebase
+build settings and Vercel credentials remain outside source control.
+
 The portfolio's own CSP must separately allow this preview origin in its
 `frame-src` directive. `frame-ancestors` on PCOSina controls who may frame it; it
 does not configure the portfolio's outgoing frame permissions.

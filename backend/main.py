@@ -17,7 +17,7 @@ import traceback
 import socket
 import uuid
 from contextlib import asynccontextmanager
-from urllib.parse import urlencode
+from urllib.parse import urlencode, urlsplit
 
 if (
     os.getenv("RENDER", "").strip()
@@ -723,6 +723,29 @@ else:
         "http://127.0.0.1:4173",
     ]
     cors_origin_regex = r"^https?://(localhost|127\.0\.0\.1|10\.\d+\.\d+\.\d+|192\.168\.\d+\.\d+|172\.(1[6-9]|2\d|3[0-1])\.\d+\.\d+)(:\d+)?$"
+
+# Additional dedicated clients must not replace origins supplied by an existing
+# environment group or remove the development-only LAN origin expression.
+for extra_origin in os.getenv("PCOSINA_CORS_EXTRA_ORIGINS", "").split(","):
+    origin = extra_origin.strip().rstrip("/")
+    if not origin:
+        continue
+    try:
+        parsed = urlsplit(origin)
+        valid_port = parsed.port is None or 0 < parsed.port <= 65535
+        valid_origin = (
+            parsed.scheme in ("http", "https") and bool(parsed.hostname)
+            and not parsed.username and not parsed.password
+            and not parsed.path and not parsed.query and not parsed.fragment
+            and "*" not in origin and not any(char.isspace() for char in origin)
+            and valid_port
+        )
+    except ValueError:
+        valid_origin = False
+    if not valid_origin:
+        raise ValueError("PCOSINA_CORS_EXTRA_ORIGINS must contain exact HTTP(S) origins.")
+    cors_origins.append(origin)
+cors_origins = list(dict.fromkeys(cors_origins))
 
 if cors_origins or cors_origin_regex:
     app.add_middleware(

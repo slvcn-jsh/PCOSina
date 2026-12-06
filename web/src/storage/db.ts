@@ -11,8 +11,10 @@ import type {
   UserProfile
 } from "../types";
 import { defaultProfile, GUEST_UID } from "../domain/profile";
+import { isPortfolioDemo } from "../domain/demoMode";
 
-const DB_NAME = "pcosina-web";
+const DEMO_DATABASE = isPortfolioDemo();
+const DB_NAME = DEMO_DATABASE ? "pcosina-portfolio-demo" : "pcosina-web";
 const DB_VERSION = 1;
 
 interface PcosinaWebDb extends DBSchema {
@@ -75,6 +77,15 @@ export async function resetDatabaseForTests(): Promise<void> {
     dbPromise = null;
   }
   await deleteDB(DB_NAME);
+}
+
+export async function resetDemoDatabase(): Promise<void> {
+  if (!DEMO_DATABASE) throw new Error("Reset is available only in the portfolio demo.");
+  const db = await getDb();
+  const stores = [...db.objectStoreNames];
+  const tx = db.transaction(stores, "readwrite");
+  await Promise.all(stores.map((name) => tx.objectStore(name).clear()));
+  await tx.done;
 }
 
 export async function getSession(): Promise<AppSession | null> {

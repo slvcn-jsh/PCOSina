@@ -1,5 +1,45 @@
 @import "./generated/design-tokens.css";
 
+/* Portfolio controls surround the app; Android screen styles remain authoritative. */
+.portfolio-page { min-height: 100dvh; background: #f2edef; padding: 20px 16px 0; }
+.portfolio-toolbar { max-width: 440px; margin: 0 auto 14px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; color: var(--pcosina-midnight); }
+.portfolio-toolbar > div:first-child { display: grid; gap: 3px; }
+.portfolio-toolbar strong { font-size: 1rem; }
+.portfolio-toolbar span { font-size: .75rem; color: var(--pcosina-muted); }
+.portfolio-toolbar-actions { display: flex; gap: 6px; }
+.portfolio-toolbar button { min-height: 40px; padding: 8px 10px; border: 1px solid var(--pcosina-outline); background: var(--pcosina-white); border-radius: 10px; color: var(--pcosina-deep-rose); }
+.portfolio-about { flex-basis: 100%; padding: 12px 16px; border: 1px solid var(--pcosina-outline); border-radius: 14px; background: white; font-size: .85rem; line-height: 1.5; }
+.portfolio-app { width: min(440px, 100%); margin: auto; border: 1px solid var(--pcosina-outline); border-radius: 26px 26px 0 0; box-shadow: 0 12px 48px rgba(43,27,32,.08); }
+.portfolio-app .workspace { width: 100%; padding: 12px 14px 108px; }
+.portfolio-app .bottom-nav { width: min(440px, calc(100% - 32px)); }
+.portfolio-app .android-modal, .portfolio-app .android-settings-editor { max-width: min(420px, calc(100vw - 24px)); max-height: 85dvh; overflow-y: auto; }
+.portfolio-app .android-recipe-screen, .portfolio-app .android-notifications-screen { max-width: 440px; margin: auto; }
+.plan-review-notice, .planning-progress { margin: 12px 0; padding: 14px; border: 1px solid var(--pcosina-outline); border-radius: 14px; background: var(--pcosina-white); font-size: .9rem; line-height: 1.45; }
+.plan-review-notice p, .planning-progress p { margin: 6px 0 0; }
+.avatar-profile-button { border: 0; padding: 0; background: transparent; display: flex; align-items: center; justify-content: center; }
+.portfolio-demo-link { display: block; margin-top: 18px; text-align: center; color: var(--pcosina-deep-rose); text-underline-offset: 4px; }
+.demo-loading { padding: 48px 24px; max-width: 440px; margin: auto; }
+@media(max-width: 480px) {
+  .portfolio-page { padding: 10px 0 0; }
+  .portfolio-toolbar { padding: 0 14px; }
+  .portfolio-app { border: 0; border-radius: 0; }
+  .portfolio-app .bottom-nav { width: 100%; max-width: 440px; }
+}
+
+/* The portfolio owns the surrounding frame when this app is embedded. These
+   external browser controls remain usable without adding another phone frame. */
+.portfolio-page.portfolio-embed { padding: 0; background: var(--pcosina-surface); }
+:root:has(.portfolio-embed) { min-width: 0; }
+.portfolio-embed .portfolio-toolbar { max-width: none; margin: 0; padding: 6px 12px; border-bottom: 1px solid var(--pcosina-outline); }
+.portfolio-embed .portfolio-toolbar > div:first-child { display: none; }
+.portfolio-embed .portfolio-toolbar-actions { width: 100%; justify-content: space-between; }
+.portfolio-embed .portfolio-toolbar button { min-height: 44px; }
+.portfolio-embed .portfolio-about { margin: 0 0 6px; }
+.portfolio-embed .portfolio-app { width: 100%; border: 0; border-radius: 0; box-shadow: none; }
+.portfolio-embed .portfolio-app .bottom-nav { width: 100%; max-width: none; }
+.portfolio-embed .portfolio-app .android-recipe-screen,
+.portfolio-embed .portfolio-app .android-notifications-screen { max-width: none; }
+
 :root {
   color-scheme: light;
   --peach: #ffd4b2;
@@ -4886,3 +4926,17 @@ textarea {
     justify-self: end;
   }
 }
+
+/* Compact composition mirrors SharedAvatarHeader and the Android bottom bar. */
+.portfolio-app .avatar-header { min-height: 132px; padding: 16px 12px 14px 118px; border-radius: 18px; background: #ff95a8; box-shadow: none; border-color: rgba(140,58,69,.45); }
+.portfolio-app .avatar-header .eyebrow { display: none; }
+.portfolio-app .avatar-profile-button { position: absolute; left: 0; bottom: 0; width: 116px; height: 126px; }
+.portfolio-app .avatar-header-art { position: static; width: 116px; height: 126px; object-fit: contain; }
+.portfolio-app .avatar-header h1 { font-size: 1.35rem; line-height: 1.2; margin: 0 0 6px; }
+.portfolio-app .avatar-header p { font-size: .75rem; line-height: 1.35; margin: 0 0 8px; }
+.portfolio-app .avatar-header .date-pill { font-size: .7rem; padding: 0 8px; min-height: 28px; }
+.portfolio-app .nav button.center .nav-icon-shell { background: var(--pcosina-pink); }
+.portfolio-app .nav button.center .nav-icon-shell img { filter: brightness(0) invert(1); }
+.portfolio-app .nav button { min-height: 62px; }
+.meal-logging-guidance { color: var(--pcosina-muted); font-size: .78rem; line-height: 1.45; margin: 8px 0 14px; }
+.portfolio-app .android-plan-meal .meal-actions button { min-height: 36px; }

@@ -50,6 +50,7 @@ let container: HTMLDivElement;
 let root: Root;
 
 beforeEach(() => {
+  vi.setSystemTime(new Date("2026-06-08T08:00:00"));
   container = document.createElement("div");
   document.body.appendChild(container);
   root = createRoot(container);
@@ -58,9 +59,29 @@ beforeEach(() => {
 afterEach(() => {
   act(() => root.unmount());
   container.remove();
+  vi.useRealTimers();
 });
 
 describe("PlanView Android interaction parity", () => {
+  it("does not open recipe details when keyboard-activating a nested meal action", () => {
+    const onOpenRecipe = vi.fn();
+    renderPlan({ onOpenRecipe });
+    const log = button("LOG")!;
+    act(() => log.dispatchEvent(new KeyboardEvent("keydown", { key: "Enter", bubbles: true })));
+    act(() => log.click());
+    expect(onOpenRecipe).not.toHaveBeenCalled();
+    expect(container.querySelector('[aria-label="Log this meal"]')).not.toBeNull();
+  });
+  it("only previews alternatives in the demo without mutating a validated plan", () => {
+    const onOpenRecipe = vi.fn();
+    renderPlan({ previewOnlySwaps: true, onOpenRecipe });
+    act(() => swapButtons()[2].click());
+    expect(container.textContent).toContain("Replacing a meal needs a newly validated plan");
+    act(() => buttonContaining("Tofu Dinner")?.click());
+    expect(onOpenRecipe).toHaveBeenCalledWith("dinner-2");
+    expect(mealCard("Vegetable Dinner")).toBeTruthy();
+    expect(container.textContent).not.toContain("Dinner swapped to Tofu Dinner.");
+  });
   it("opens recipe details from the meal card without an Open button", () => {
     const onOpenRecipe = vi.fn();
     renderPlan({ onOpenRecipe });
@@ -82,14 +103,20 @@ describe("PlanView Android interaction parity", () => {
     expect(onMealStatusChange).toHaveBeenCalledWith(expect.any(String), "logged");
     expect(button("LOGGED")?.disabled).toBe(true);
     expect(swapButtons()[0]?.disabled).toBe(true);
+    expect(container.querySelector('[role="dialog"][aria-label="Meal check-in"]')).not.toBeNull();
+    expect(container.textContent).toContain("How did that meal feel?");
   });
 
   it("supports skip undo and explicit swap selection", () => {
     const onMealStatusChange = vi.fn();
-    renderPlan({ onMealStatusChange });
+    act(() => root.render(<PlanHarness onMealStatusChange={onMealStatusChange} initialLogs={{ "plan-1:0:0:breakfast-1": "logged" }} />));
 
-    act(() => buttons("SKIP")[1].click());
-    expect(onMealStatusChange).toHaveBeenCalledWith(expect.any(String), "skipped");
+    const lunchSkip = mealCard("Chicken Lunch").querySelector<HTMLButtonElement>(".meal-actions .muted")!;
+    act(() => lunchSkip.click());
+    expect(onMealStatusChange).toHaveBeenLastCalledWith("plan-1:0:1:lunch-1", "skipped");
+    expect(button("UNDO")).not.toBeNull();
+    act(() => button("UNDO")!.click());
+    expect(mealCard("Chicken Lunch").textContent).toContain("SKIP");
 
     act(() => swapButtons()[2].click());
     expect(container.textContent).toContain("Swap Dinner");
@@ -97,17 +124,86 @@ describe("PlanView Android interaction parity", () => {
     expect(container.textContent).toContain("Dinner swapped to Tofu Dinner.");
     expect(mealCard("Tofu Dinner")).toBeTruthy();
   });
+
+  it.each([
+    ["2026-06-07T08:00:00", "Future-day logging is locked"],
+    ["2026-06-09T08:00:00", "Past-day logging is locked"]
+  ])("keeps the plan read-only outside today (%s)", (date, guidance) => {
+    vi.setSystemTime(new Date(date));
+    const onMealStatusChange = vi.fn();
+    renderPlan({ onMealStatusChange });
+    expect(container.textContent).toContain(guidance);
+    expect(buttons("LOG").every((item) => item.disabled)).toBe(true);
+    expect(buttons("SKIP").every((item) => item.disabled)).toBe(true);
+    act(() => button("LOG")!.click());
+    expect(onMealStatusChange).not.toHaveBeenCalled();
+  });
+
+  it("requires breakfast to be handled before today’s lunch", () => {
+    renderPlan();
+    expect(mealCard("Egg Breakfast").querySelector<HTMLButtonElement>(".meal-actions button")!.disabled).toBe(false);
+    const lunchLog = mealCard("Chicken Lunch").querySelector<HTMLButtonElement>(".meal-actions button")!;
+    expect(lunchLog.disabled).toBe(true);
+    expect(lunchLog.title).toContain("Log or skip breakfast before lunch");
+
+    renderPlan({ mealLogState: { "plan-1:0:0:breakfast-1": "skipped" } });
+    expect(mealCard("Chicken Lunch").querySelector<HTMLButtonElement>(".meal-actions button")!.disabled).toBe(false);
+  });
+
+  it("retains the displayed plan when remote alternatives fail and retries when reopened", async () => {
+    const onLoadSwapOptions = vi.fn().mockRejectedValueOnce(new Error("Offline"))
+      .mockResolvedValueOnce([recipes[5]]);
+    const onSwapMeal = vi.fn();
+    renderPlan({ onLoadSwapOptions, onSwapMeal });
+    await act(async () => swapButtons()[2].click());
+    expect(onLoadSwapOptions).toHaveBeenCalledWith("Dinner", "dinner-1");
+    expect(container.querySelector('[role="alert"]')?.textContent).toContain("Meal alternatives couldn’t load");
+    expect(mealCard("Vegetable Dinner")).toBeTruthy();
+    expect(onSwapMeal).not.toHaveBeenCalled();
+
+    act(() => button("Close")!.click());
+    await act(async () => swapButtons()[2].click());
+    expect(onLoadSwapOptions).toHaveBeenCalledTimes(2);
+    expect(buttonContaining("Tofu Dinner")).not.toBeNull();
+  });
+
+  it("keeps the original meal after a rejected remote swap and permits retry", async () => {
+    const onLoadSwapOptions = vi.fn().mockResolvedValue([recipes[5]]);
+    const onSwapMeal = vi.fn().mockRejectedValueOnce(new Error("Meal replacement failed. Your plan is unchanged."))
+      .mockResolvedValueOnce(undefined);
+    renderPlan({ onLoadSwapOptions, onSwapMeal });
+    await act(async () => swapButtons()[2].click());
+    await act(async () => buttonContaining("Tofu Dinner")!.click());
+    expect(onSwapMeal).toHaveBeenLastCalledWith(0, 2, recipes[5]);
+    expect(container.querySelector('[role="alert"]')?.textContent).toContain("Your plan is unchanged");
+    expect(mealCard("Vegetable Dinner")).toBeTruthy();
+    expect(buttonContaining("Tofu Dinner")!.disabled).toBe(false);
+
+    await act(async () => buttonContaining("Tofu Dinner")!.click());
+    expect(onSwapMeal).toHaveBeenCalledTimes(2);
+    expect(container.querySelector('[role="dialog"][aria-label="Swap Dinner"]')).toBeNull();
+    // The owner must publish the saved replacement; PlanView must not fake it locally.
+    expect(mealCard("Vegetable Dinner")).toBeTruthy();
+  });
 });
 
-function PlanHarness({ onMealStatusChange }: { onMealStatusChange: ReturnType<typeof vi.fn> }) {
-  const [mealLogState, setMealLogState] = useState<Record<string, "logged" | "skipped">>({});
+function PlanHarness({ onMealStatusChange, initialLogs = {} }: {
+  onMealStatusChange: ReturnType<typeof vi.fn>;
+  initialLogs?: Record<string, "logged" | "skipped">;
+}) {
+  const [mealLogState, setMealLogState] = useState<Record<string, "logged" | "skipped">>(initialLogs);
   return (
     <PlanView
       {...defaultProps()}
       mealLogState={mealLogState}
       onMealStatusChange={(key, status) => {
         onMealStatusChange(key, status);
-        setMealLogState((current) => ({ ...current, [key]: status }));
+        setMealLogState((current) => {
+          const next = { ...current };
+          if (current[key] === status) delete next[key];
+          else next[key] = status;
+          return next;
+        });
       }}
     />
   );

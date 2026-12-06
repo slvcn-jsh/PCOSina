@@ -6,6 +6,7 @@ import {
   listPendingOperations,
   listPlanSnapshots,
   resetDatabaseForTests,
+  resetDemoDatabase,
   savePlanSnapshot,
   saveProfile,
   stableStringify
@@ -15,6 +16,12 @@ import { defaultProfile } from "../domain/profile";
 describe("offline queue", () => {
   beforeEach(async () => {
     await resetDatabaseForTests();
+  });
+
+  it("refuses demo reset in the regular app without removing user data", async () => {
+    await saveProfile("regular-user", { ...defaultProfile(), displayName: "Keep this profile" }, { queue: false });
+    await expect(resetDemoDatabase()).rejects.toThrow("only in the portfolio demo");
+    expect((await getProfile("regular-user")).displayName).toBe("Keep this profile");
   });
 
   it("deduplicates operations with stable payload ordering", async () => {

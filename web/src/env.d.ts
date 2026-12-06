@@ -2,6 +2,8 @@
 
 interface ImportMetaEnv {
   readonly VITE_PCOSINA_API_BASE_URL?: string;
+  readonly VITE_PCOSINA_DEMO_LIVE_ENABLED?: string;
+  readonly VITE_PCOSINA_DEMO_LOCAL_API?: string;
   readonly VITE_FIREBASE_API_KEY?: string;
   readonly VITE_FIREBASE_AUTH_DOMAIN?: string;
   readonly VITE_FIREBASE_PROJECT_ID?: string;

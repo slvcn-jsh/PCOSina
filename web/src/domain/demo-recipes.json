@@ -1,0 +1,828 @@
+[
+  {
+    "id": "ph_80",
+    "title": "Bacon and Egg Filipino Chicken Adobo Complete Plate",
+    "mealType": "Breakfast",
+    "calories": 681,
+    "proteinGrams": 33,
+    "carbsGrams": 84,
+    "fatsGrams": 24,
+    "fiberGrams": 6,
+    "tags": [
+      "weekend",
+      "includes_fruit",
+      "philfct_portioned_runtime_candidate",
+      "includes_water",
+      "needs_review",
+      "contains_pork",
+      "high_protein",
+      "contains_egg",
+      "complete_plate",
+      "contains_meat",
+      "contains_chicken",
+      "includes_go_carbohydrate"
+    ],
+    "minutes": 60,
+    "ingredients": [
+      {
+        "name": "chicken",
+        "quantity": "181.44 g"
+      },
+      {
+        "name": "eggs",
+        "quantity": "40.0 g"
+      },
+      {
+        "name": "brown sugar",
+        "quantity": "3.0 g"
+      },
+      {
+        "name": "garlic",
+        "quantity": "3.0 g"
+      },
+      {
+        "name": "soy sauce",
+        "quantity": "12.0 g"
+      },
+      {
+        "name": "white vinegar",
+        "quantity": "24.0 g"
+      },
+      {
+        "name": "cooked white rice",
+        "quantity": "100 g"
+      },
+      {
+        "name": "banana",
+        "quantity": "80 g"
+      },
+      {
+        "name": "water",
+        "quantity": "1 glass"
+      }
+    ],
+    "steps": [
+      "Prepare the listed ingredients for one serving.",
+      "Cook or reheat Bacon and Egg Filipino Chicken Adobo Complete Plate using standard safe cooking practices.",
+      "Serve with the listed side items: cooked white rice, banana.",
+      "Serve with one glass of water. Water is not included in the nutrition totals."
+    ],
+    "sodiumMg": null,
+    "sugarGrams": null,
+    "nutritionCorrectionId": null,
+    "nutritionDataSource": "philfct_ingredient_sum_auto",
+    "nutritionConfidence": "medium",
+    "nutritionReviewStatus": "source_mapped_needs_final_review",
+    "nutritionNotes": "Nutrition computed from one-person ingredient portions using PhilFCT per-100g values; automated ingredient matches remain reviewable where applicable."
+  },
+  {
+    "id": "ph_284",
+    "title": "Adobo Steak Complete Plate",
+    "mealType": "Lunch",
+    "calories": 573,
+    "proteinGrams": 27,
+    "carbsGrams": 74,
+    "fatsGrams": 18,
+    "fiberGrams": 6,
+    "tags": [
+      "includes_fruit",
+      "philfct_portioned_runtime_candidate",
+      "includes_water",
+      "standard",
+      "high_protein",
+      "includes_grow_protein",
+      "complete_plate",
+      "contains_meat",
+      "contains_beef",
+      "includes_go_carbohydrate"
+    ],
+    "minutes": 45,
+    "ingredients": [
+      {
+        "name": "beef tenderloin",
+        "quantity": "113.4 g"
+      },
+      {
+        "name": "soy sauce",
+        "quantity": "13.33 g"
+      },
+      {
+        "name": "red wine vinegar",
+        "quantity": "10.0 g"
+      },
+      {
+        "name": "honey",
+        "quantity": "5.0 g"
+      },
+      {
+        "name": "onion",
+        "quantity": "18.33 g"
+      },
+      {
+        "name": "cooked white rice",
+        "quantity": "100 g"
+      },
+      {
+        "name": "cooked munggo",
+        "quantity": "150 g"
+      },
+      {
+        "name": "banana",
+        "quantity": "80 g"
+      },
+      {
+        "name": "water",
+        "quantity": "1 glass"
+      }
+    ],
+    "steps": [
+      "Prepare the listed ingredients for one serving.",
+      "Cook or reheat Adobo Steak Complete Plate using standard safe cooking practices.",
+      "Serve with the listed side items: cooked white rice, cooked munggo, banana.",
+      "Serve with one glass of water. Water is not included in the nutrition totals."
+    ],
+    "sodiumMg": null,
+    "sugarGrams": null,
+    "nutritionCorrectionId": null,
+    "nutritionDataSource": "philfct_ingredient_sum_auto",
+    "nutritionConfidence": "high",
+    "nutritionReviewStatus": "source_mapped_needs_final_review",
+    "nutritionNotes": "Nutrition computed from one-person ingredient portions using PhilFCT per-100g values; automated ingredient matches remain reviewable where applicable."
+  },
+  {
+    "id": "ph_674",
+    "title": "Chicken Bistek Complete Plate",
+    "mealType": "Breakfast",
+    "calories": 693,
+    "proteinGrams": 35,
+    "carbsGrams": 86,
+    "fatsGrams": 23,
+    "fiberGrams": 6,
+    "tags": [
+      "includes_fruit",
+      "philfct_portioned_runtime_candidate",
+      "includes_water",
+      "standard",
+      "high_protein",
+      "complete_plate",
+      "contains_meat",
+      "contains_chicken",
+      "includes_go_carbohydrate"
+    ],
+    "minutes": 40,
+    "ingredients": [
+      {
+        "name": "soy sauce",
+        "quantity": "12.0 g"
+      },
+      {
+        "name": "calamansi juice",
+        "quantity": "12.0 g"
+      },
+      {
+        "name": "garlic",
+        "quantity": "1.8 g"
+      },
+      {
+        "name": "chicken thighs wings adobo",
+        "quantity": "200.0 g"
+      },
+      {
+        "name": "white onion rings",
+        "quantity": "22.0 g"
+      },
+      {
+        "name": "cooked white rice",
+        "quantity": "100 g"
+      },
+      {
+        "name": "banana",
+        "quantity": "80 g"
+      },
+      {
+        "name": "water",
+        "quantity": "1 glass"
+      }
+    ],
+    "steps": [
+      "Prepare the listed ingredients for one serving.",
+      "Cook or reheat Chicken Bistek Complete Plate using standard safe cooking practices.",
+      "Serve with the listed side items: cooked white rice, banana.",
+      "Serve with one glass of water. Water is not included in the nutrition totals."
+    ],
+    "sodiumMg": null,
+    "sugarGrams": null,
+    "nutritionCorrectionId": null,
+    "nutritionDataSource": "philfct_ingredient_sum_auto",
+    "nutritionConfidence": "high",
+    "nutritionReviewStatus": "source_mapped_needs_final_review",
+    "nutritionNotes": "Nutrition computed from one-person ingredient portions using PhilFCT per-100g values; automated ingredient matches remain reviewable where applicable."
+  },
+  {
+    "id": "ph_qk_065",
+    "title": "Garbanzo Ampalaya Garlic Complete Plate",
+    "mealType": "Universal",
+    "calories": 552,
+    "proteinGrams": 29,
+    "carbsGrams": 89,
+    "fatsGrams": 9,
+    "fiberGrams": 22,
+    "tags": [
+      "quick",
+      "includes_fruit",
+      "philfct_portioned_runtime_candidate",
+      "includes_water",
+      "high_fiber",
+      "vegan",
+      "soy_free",
+      "contains_seafood",
+      "high_protein",
+      "complete_plate"
+    ],
+    "minutes": 18,
+    "ingredients": [
+      {
+        "name": "garbanzos",
+        "quantity": "180.0 g"
+      },
+      {
+        "name": "ampalaya thin",
+        "quantity": "240.0 g"
+      },
+      {
+        "name": "brown rice",
+        "quantity": "80.0 g"
+      },
+      {
+        "name": "garlic",
+        "quantity": "6.0 g"
+      },
+      {
+        "name": "canola oil",
+        "quantity": "10.0 g"
+      },
+      {
+        "name": "calamansi juice",
+        "quantity": "5.0 g"
+      },
+      {
+        "name": "banana",
+        "quantity": "80 g"
+      },
+      {
+        "name": "water",
+        "quantity": "1 glass"
+      }
+    ],
+    "steps": [
+      "Prepare the listed ingredients for one serving.",
+      "Cook or reheat Garbanzo Ampalaya Garlic Complete Plate using standard safe cooking practices.",
+      "Serve with the listed side items: banana.",
+      "Serve with one glass of water. Water is not included in the nutrition totals."
+    ],
+    "sodiumMg": null,
+    "sugarGrams": null,
+    "nutritionCorrectionId": null,
+    "nutritionDataSource": "philfct_ingredient_sum_auto",
+    "nutritionConfidence": "high",
+    "nutritionReviewStatus": "source_mapped_needs_final_review",
+    "nutritionNotes": "Nutrition computed from one-person ingredient portions using PhilFCT per-100g values; automated ingredient matches remain reviewable where applicable."
+  },
+  {
+    "id": "ph_budget_010",
+    "title": "Sardines Pechay Egg Complete Plate",
+    "mealType": "Dinner",
+    "calories": 494,
+    "proteinGrams": 28,
+    "carbsGrams": 54,
+    "fatsGrams": 19,
+    "fiberGrams": 5,
+    "tags": [
+      "includes_fruit",
+      "philfct_portioned_runtime_candidate",
+      "includes_water",
+      "includes_glow_vegetables",
+      "contains_seafood",
+      "high_protein",
+      "philfct_budget_support",
+      "contains_egg",
+      "complete_plate",
+      "contains_meat",
+      "contains_fish"
+    ],
+    "minutes": 25,
+    "ingredients": [
+      {
+        "name": "cooked white rice",
+        "quantity": "120 g"
+      },
+      {
+        "name": "sardines",
+        "quantity": "70 g"
+      },
+      {
+        "name": "egg",
+        "quantity": "50 g"
+      },
+      {
+        "name": "pechay",
+        "quantity": "120 g"
+      },
+      {
+        "name": "okra",
+        "quantity": "70 g"
+      },
+      {
+        "name": "tomato",
+        "quantity": "50 g"
+      },
+      {
+        "name": "onion",
+        "quantity": "25 g"
+      },
+      {
+        "name": "cooking oil",
+        "quantity": "6 g"
+      },
+      {
+        "name": "papaya",
+        "quantity": "80 g"
+      },
+      {
+        "name": "water",
+        "quantity": "1 glass"
+      }
+    ],
+    "steps": [
+      "Prepare the listed ingredients for one serving.",
+      "Cook Sardines Pechay Egg Complete Plate using standard safe cooking practices.",
+      "Serve with the listed fruit or vegetable side and one glass of water."
+    ],
+    "sodiumMg": null,
+    "sugarGrams": null,
+    "nutritionCorrectionId": null,
+    "nutritionDataSource": "philfct_budget_support_ingredient_sum",
+    "nutritionConfidence": "high",
+    "nutritionReviewStatus": "source_mapped_needs_final_review",
+    "nutritionNotes": "Generated one-person budget support plate computed from PhilFCT-style ingredient values and consumed-portion price rules."
+  },
+  {
+    "id": "ph_budget_072",
+    "title": "Egg Kidney Malunggay Budget Breakfast Plate",
+    "mealType": "Breakfast",
+    "calories": 539,
+    "proteinGrams": 27,
+    "carbsGrams": 70,
+    "fatsGrams": 17,
+    "fiberGrams": 15,
+    "tags": [
+      "includes_fruit",
+      "philfct_portioned_runtime_candidate",
+      "includes_water",
+      "high_fiber",
+      "high_protein",
+      "philfct_budget_support",
+      "contains_egg",
+      "complete_plate",
+      "contains_legume",
+      "contains_meat",
+      "includes_glow_vegetables"
+    ],
+    "minutes": 25,
+    "ingredients": [
+      {
+        "name": "cooked white rice",
+        "quantity": "60 g"
+      },
+      {
+        "name": "egg",
+        "quantity": "70 g"
+      },
+      {
+        "name": "red kidney beans boiled",
+        "quantity": "100 g"
+      },
+      {
+        "name": "malunggay",
+        "quantity": "55 g"
+      },
+      {
+        "name": "mushroom",
+        "quantity": "90 g"
+      },
+      {
+        "name": "tomato",
+        "quantity": "55 g"
+      },
+      {
+        "name": "cooking oil",
+        "quantity": "7 g"
+      },
+      {
+        "name": "banana",
+        "quantity": "45 g"
+      },
+      {
+        "name": "water",
+        "quantity": "1 glass"
+      }
+    ],
+    "steps": [
+      "Prepare the listed ingredients for one serving.",
+      "Cook Egg Kidney Malunggay Budget Breakfast Plate using standard safe cooking practices.",
+      "Serve with the listed fruit or vegetable side and one glass of water."
+    ],
+    "sodiumMg": null,
+    "sugarGrams": null,
+    "nutritionCorrectionId": null,
+    "nutritionDataSource": "philfct_budget_support_ingredient_sum",
+    "nutritionConfidence": "high",
+    "nutritionReviewStatus": "source_mapped_needs_final_review",
+    "nutritionNotes": "Generated one-person budget support plate computed from PhilFCT-style ingredient values and consumed-portion price rules."
+  },
+  {
+    "id": "ph_rnd_003",
+    "title": "Bangus with Monggo-Malunggay Plate",
+    "mealType": "Dinner",
+    "calories": 635,
+    "proteinGrams": 39,
+    "carbsGrams": 75,
+    "fatsGrams": 20,
+    "fiberGrams": 9,
+    "tags": [
+      "includes_fruit",
+      "philfct_portioned_runtime_candidate",
+      "philfct_rnd_evaluated",
+      "includes_water",
+      "high_fiber",
+      "contains_seafood",
+      "contains_fish",
+      "high_protein",
+      "complete_plate",
+      "includes_glow_vegetables"
+    ],
+    "minutes": 25,
+    "ingredients": [
+      {
+        "name": "cooked white rice",
+        "quantity": "100 g"
+      },
+      {
+        "name": "milkfish",
+        "quantity": "95 g"
+      },
+      {
+        "name": "cooked munggo",
+        "quantity": "150 g"
+      },
+      {
+        "name": "malunggay",
+        "quantity": "50 g"
+      },
+      {
+        "name": "tomato",
+        "quantity": "70 g"
+      },
+      {
+        "name": "onion",
+        "quantity": "30 g"
+      },
+      {
+        "name": "garlic",
+        "quantity": "7 g"
+      },
+      {
+        "name": "cooking oil",
+        "quantity": "13 g"
+      },
+      {
+        "name": "pineapple",
+        "quantity": "150 g"
+      },
+      {
+        "name": "water",
+        "quantity": "1 glass"
+      }
+    ],
+    "steps": [
+      "Prepare the listed ingredients for one serving.",
+      "Cook Bangus with Monggo-Malunggay Plate using standard safe cooking practices.",
+      "Serve with one glass of water. Water is not included in the nutrition totals."
+    ],
+    "sodiumMg": null,
+    "sugarGrams": null,
+    "nutritionCorrectionId": null,
+    "nutritionDataSource": "philfct_rnd_evaluated_ingredient_sum",
+    "nutritionConfidence": "high",
+    "nutritionReviewStatus": "rnd_representative_meal_reviewed",
+    "nutritionNotes": "Representative meal adapted from the RND consultation packet; nutrition computed from one-person ingredient portions using PhilFCT per-100g values."
+  },
+  {
+    "id": "ph_form_027",
+    "title": "Chicken Sitaw Malunggay Dinner Plate",
+    "mealType": "Dinner",
+    "calories": 596,
+    "proteinGrams": 36,
+    "carbsGrams": 73,
+    "fatsGrams": 18,
+    "fiberGrams": 9,
+    "tags": [
+      "includes_fruit",
+      "formulated_complete_plate",
+      "philfct_portioned_runtime_candidate",
+      "includes_water",
+      "high_fiber",
+      "high_protein",
+      "complete_plate",
+      "contains_meat",
+      "contains_chicken",
+      "includes_glow_vegetables"
+    ],
+    "minutes": 25,
+    "ingredients": [
+      {
+        "name": "cooked white rice",
+        "quantity": "125 g"
+      },
+      {
+        "name": "chicken breast",
+        "quantity": "110 g"
+      },
+      {
+        "name": "sitaw",
+        "quantity": "100 g"
+      },
+      {
+        "name": "malunggay",
+        "quantity": "45 g"
+      },
+      {
+        "name": "tomato",
+        "quantity": "60 g"
+      },
+      {
+        "name": "onion",
+        "quantity": "25 g"
+      },
+      {
+        "name": "garlic",
+        "quantity": "5 g"
+      },
+      {
+        "name": "cooking oil",
+        "quantity": "10 g"
+      },
+      {
+        "name": "pineapple",
+        "quantity": "120 g"
+      },
+      {
+        "name": "water",
+        "quantity": "1 glass"
+      }
+    ],
+    "steps": [
+      "Prepare the measured one-person portions listed for this complete plate.",
+      "Cook Chicken Sitaw Malunggay Dinner Plate using standard safe cooking practices.",
+      "Season lightly with salt and pepper to taste if allowed by the user's preference.",
+      "Serve with the listed fruit and one glass of water. Water is not included in nutrition totals."
+    ],
+    "sodiumMg": null,
+    "sugarGrams": null,
+    "nutritionCorrectionId": null,
+    "nutritionDataSource": "philfct_formulated_complete_plate_ingredient_sum",
+    "nutritionConfidence": "high",
+    "nutritionReviewStatus": "source_mapped_needs_final_review",
+    "nutritionNotes": "Generated one-person complete plate formulated after the RND consultation pattern. Nutrition is computed from explicit ingredient gram portions using the same PhilFCT-style per-100g component references as the budget-support/RND seed plates. Designed to expand runtime variety without replacing the existing 277-meal baseline."
+  },
+  {
+    "id": "ph_form_029",
+    "title": "Bangus Pinakbet Lunch Plate",
+    "mealType": "Lunch",
+    "calories": 644,
+    "proteinGrams": 33,
+    "carbsGrams": 90,
+    "fatsGrams": 17,
+    "fiberGrams": 10,
+    "tags": [
+      "includes_fruit",
+      "formulated_complete_plate",
+      "philfct_portioned_runtime_candidate",
+      "includes_water",
+      "high_fiber",
+      "includes_glow_vegetables",
+      "contains_seafood",
+      "high_protein",
+      "complete_plate",
+      "contains_fish"
+    ],
+    "minutes": 25,
+    "ingredients": [
+      {
+        "name": "cooked white rice",
+        "quantity": "130 g"
+      },
+      {
+        "name": "milkfish",
+        "quantity": "100 g"
+      },
+      {
+        "name": "squash",
+        "quantity": "140 g"
+      },
+      {
+        "name": "okra",
+        "quantity": "80 g"
+      },
+      {
+        "name": "sitaw",
+        "quantity": "80 g"
+      },
+      {
+        "name": "eggplant",
+        "quantity": "80 g"
+      },
+      {
+        "name": "tomato",
+        "quantity": "60 g"
+      },
+      {
+        "name": "cooking oil",
+        "quantity": "10 g"
+      },
+      {
+        "name": "banana",
+        "quantity": "80 g"
+      },
+      {
+        "name": "water",
+        "quantity": "1 glass"
+      }
+    ],
+    "steps": [
+      "Prepare the measured one-person portions listed for this complete plate.",
+      "Cook Bangus Pinakbet Lunch Plate using standard safe cooking practices.",
+      "Season lightly with salt and pepper to taste if allowed by the user's preference.",
+      "Serve with the listed fruit and one glass of water. Water is not included in nutrition totals."
+    ],
+    "sodiumMg": null,
+    "sugarGrams": null,
+    "nutritionCorrectionId": null,
+    "nutritionDataSource": "philfct_formulated_complete_plate_ingredient_sum",
+    "nutritionConfidence": "high",
+    "nutritionReviewStatus": "source_mapped_needs_final_review",
+    "nutritionNotes": "Generated one-person complete plate formulated after the RND consultation pattern. Nutrition is computed from explicit ingredient gram portions using the same PhilFCT-style per-100g component references as the budget-support/RND seed plates. Designed to expand runtime variety without replacing the existing 277-meal baseline."
+  },
+  {
+    "id": "ph_form_038",
+    "title": "Chicken Okra Kidney Breakfast Plate",
+    "mealType": "Breakfast",
+    "calories": 560,
+    "proteinGrams": 28,
+    "carbsGrams": 70,
+    "fatsGrams": 19,
+    "fiberGrams": 14,
+    "tags": [
+      "strict_profile_non_munggo",
+      "includes_fruit",
+      "formulated_complete_plate",
+      "philfct_portioned_runtime_candidate",
+      "includes_water",
+      "high_fiber",
+      "high_protein",
+      "complete_plate",
+      "contains_legume",
+      "contains_meat",
+      "contains_chicken",
+      "includes_glow_vegetables"
+    ],
+    "minutes": 25,
+    "ingredients": [
+      {
+        "name": "cooked white rice",
+        "quantity": "50.0 g"
+      },
+      {
+        "name": "chicken breast",
+        "quantity": "75.0 g"
+      },
+      {
+        "name": "red kidney beans boiled",
+        "quantity": "110.0 g"
+      },
+      {
+        "name": "okra",
+        "quantity": "100.0 g"
+      },
+      {
+        "name": "tomato",
+        "quantity": "60.0 g"
+      },
+      {
+        "name": "onion",
+        "quantity": "25.0 g"
+      },
+      {
+        "name": "cooking oil",
+        "quantity": "12.8 g"
+      },
+      {
+        "name": "banana",
+        "quantity": "70.0 g"
+      },
+      {
+        "name": "water",
+        "quantity": "1 glass"
+      }
+    ],
+    "steps": [
+      "Prepare the measured one-person portions listed for this complete plate.",
+      "Cook Chicken Okra Kidney Breakfast Plate using standard safe cooking practices.",
+      "Season lightly with salt and pepper to taste if allowed by the user's preference.",
+      "Serve with the listed fruit and one glass of water. Water is not included in nutrition totals."
+    ],
+    "sodiumMg": null,
+    "sugarGrams": null,
+    "nutritionCorrectionId": null,
+    "nutritionDataSource": "philfct_formulated_complete_plate_ingredient_sum",
+    "nutritionConfidence": "high",
+    "nutritionReviewStatus": "source_mapped_needs_final_review",
+    "nutritionNotes": "Generated one-person complete plate formulated after the RND consultation pattern. Nutrition is computed from explicit ingredient gram portions using the same PhilFCT-style per-100g component references as the budget-support/RND seed plates. Designed to expand runtime variety without replacing the existing 277-meal baseline."
+  },
+  {
+    "id": "ph_form_073",
+    "title": "Squid Okra Kidney Lunch Plate",
+    "mealType": "Lunch",
+    "calories": 561,
+    "proteinGrams": 29,
+    "carbsGrams": 70,
+    "fatsGrams": 19,
+    "fiberGrams": 16,
+    "tags": [
+      "strict_profile_non_munggo",
+      "includes_fruit",
+      "formulated_complete_plate",
+      "contains_shellfish",
+      "philfct_portioned_runtime_candidate",
+      "includes_water",
+      "high_fiber",
+      "contains_seafood",
+      "high_protein",
+      "complete_plate",
+      "contains_legume",
+      "includes_glow_vegetables"
+    ],
+    "minutes": 25,
+    "ingredients": [
+      {
+        "name": "cooked white rice",
+        "quantity": "40.0 g"
+      },
+      {
+        "name": "squid",
+        "quantity": "80.0 g"
+      },
+      {
+        "name": "red kidney beans boiled",
+        "quantity": "115.0 g"
+      },
+      {
+        "name": "okra",
+        "quantity": "100.0 g"
+      },
+      {
+        "name": "sitaw",
+        "quantity": "80.0 g"
+      },
+      {
+        "name": "tomato",
+        "quantity": "60.0 g"
+      },
+      {
+        "name": "cooking oil",
+        "quantity": "15.4 g"
+      },
+      {
+        "name": "banana",
+        "quantity": "60.0 g"
+      },
+      {
+        "name": "water",
+        "quantity": "1 glass"
+      }
+    ],
+    "steps": [
+      "Prepare the measured one-person portions listed for this complete plate.",
+      "Cook Squid Okra Kidney Lunch Plate using standard safe cooking practices.",
+      "Season lightly with salt and pepper to taste if allowed by the user's preference.",
+      "Serve with the listed fruit and one glass of water. Water is not included in nutrition totals."
+    ],
+    "sodiumMg": null,
+    "sugarGrams": null,
+    "nutritionCorrectionId": null,
+    "nutritionDataSource": "philfct_formulated_complete_plate_ingredient_sum",
+    "nutritionConfidence": "high",
+    "nutritionReviewStatus": "source_mapped_needs_final_review",
+    "nutritionNotes": "Generated one-person complete plate formulated after the RND consultation pattern. Nutrition is computed from explicit ingredient gram portions using the same PhilFCT-style per-100g component references as the budget-support/RND seed plates. Designed to expand runtime variety without replacing the existing 277-meal baseline."
+  }
+]

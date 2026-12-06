@@ -35,7 +35,13 @@ import type {
 import { groceryDisplayItems, mealImage, moneyPhp, recipeMap, type GroceryDisplayItem } from "./domain/grocery";
 import { defaultProfile, GUEST_UID, mergeProfilePatch, pantryNames, splitTokens, toBackendProfile } from "./domain/profile";
 import { resolveOfflinePlanFallback } from "./domain/localFallback";
-import { ApiError, apiBaseUrl, fetchRecipe, fetchRecipeCatalog, generatePlan } from "./services/api";
+import { ApiError, apiBaseUrl, fetchRecipe, fetchRecipeCatalog, generatePlan, generateDemoPlan, fetchDemoRecipeCatalog, fetchDemoRecipe, demoPlannerHealthy, fetchDemoSwapOptions, swapDemoMeal } from "./services/api";
+import { demoPlanningAvailable } from "./services/demoConnection";
+import { isPortfolioDemo, isPortfolioEmbed } from "./domain/demoMode";
+import { initializeDemo, readDemoState, resetDemo, useDemoState, useDemoSet } from "./domain/demoStorage";
+import { PortfolioDemo } from "./PortfolioDemo";
+import { mealLoggingLock } from "./domain/mealLogging";
+import { writeDemoState } from "./domain/demoStorage";
 import {
   activatePlan,
   cacheRecipes,
@@ -78,6 +84,15 @@ const symptomOptions = ["Irregular cycles", "Weight management", "Cravings", "Fa
 const allergyOptions = ["peanut", "dairy", "egg", "fish", "shellfish", "soy", "gluten"];
 
 export default function App() {
+  const demo = isPortfolioDemo();
+  const embedded = isPortfolioEmbed();
+  const [initializing, setInitializing] = useState(demo);
+  const [initializationError, setInitializationError] = useState<string | null>(null);
+  const [resetOpen, setResetOpen] = useState(false);
+  const [generationOpen, setGenerationOpen] = useState(false);
+  const [plannerConnected, setPlannerConnected] = useState<boolean | null>(null);
+  const [preferencesChanged, setPreferencesChanged] = useDemoState("preferences-changed", false);
+  const [planningFailure, setPlanningFailure] = useState<GeneratePlanResponse | null>(null);
   const [session, setSession] = useState<AppSession | null>(null);
   const [profile, setProfile] = useState<UserProfile>(defaultProfile());
   const [pantry, setPantry] = useState<PantryEntry[]>([]);
@@ -86,8 +101,12 @@ export default function App() {
   const [activePlan, setActivePlan] = useState<PlanSnapshot | null>(null);
   const [selectedRecipeId, setSelectedRecipeId] = useState<string | null>(null);
   const [notificationsOpen, setNotificationsOpen] = useState(false);
-  const [view, setView] = useState<View>("home");
-  const [mealLogState, setMealLogState] = useState<Record<string, MealLogStatus>>({});
+  const [view, setView] = useState<View>(() => {
+    const initial = window.location.hash.slice(1);
+    return demo && ["home", "plan", "grocery", "progress", "support", "settings"].includes(initial) ? initial as View : "home";
+  });
+  const [settingsReturnView, setSettingsReturnView] = useState<View>("home");
+  const [mealLogState, setMealLogState] = useDemoState<Record<string, MealLogStatus>>("meal-logs", {});
   const [notice, setNotice] = useState<Notice | null>(null);
   const [syncSummary, setSyncSummary] = useState<SyncSummary | null>(null);
   const [pendingCount, setPendingCount] = useState(0);
@@ -100,6 +119,22 @@ export default function App() {
 
   useEffect(() => {
     let cancelled = false;
+    if (demo) {
+      initializeDemo().then(async (stored) => {
+        if (cancelled) return;
+        setSession(stored);
+        await loadWorkspace(stored.uid);
+        if (cancelled) return;
+        setMealLogState(readDemoState("meal-logs", {}));
+        setInitializing(false);
+      }).catch(() => {
+        if (!cancelled) {
+          setInitializationError("The demo could not open browser storage. Allow site storage and reload to try again.");
+          setInitializing(false);
+        }
+      });
+      return () => { cancelled = true; };
+    }
     getSession().then(async (stored) => {
       if (cancelled) return;
       setSession(stored);
@@ -132,7 +167,49 @@ export default function App() {
 
   useEffect(() => {
     window.scrollTo({ top: 0, left: 0, behavior: "auto" });
+    if (demo && window.location.hash !== `#${view}`) {
+      if (!window.location.hash) window.history.replaceState(null, "", `#${view}`);
+      else window.history.pushState(null, "", `#${view}`);
+    }
   }, [view]);
+
+  useEffect(() => {
+    if (!demo) return;
+    const back = () => {
+      const next = window.location.hash.slice(1);
+      if (["home", "plan", "grocery", "progress", "support", "settings"].includes(next)) {
+        setView((next === "grocery" || next === "progress") && !activePlan ? "plan" : next as View);
+        setSelectedRecipeId(null); setGenerationOpen(false);
+      }
+    };
+    window.addEventListener("popstate", back);
+    return () => window.removeEventListener("popstate", back);
+  }, [demo, activePlan?.planId]);
+
+  function openSettings() { setSettingsReturnView(view); setView("settings"); }
+
+  useEffect(() => {
+    if (!demo) return;
+    let cancelled = false;
+    if (!demoPlanningAvailable()) { setPlannerConnected(false); return; }
+    demoPlannerHealthy().then((healthy) => { if (!cancelled) setPlannerConnected(healthy); });
+    return () => { cancelled = true; };
+  }, [demo, online]);
+
+  function navigate(next: View) {
+    if ((next === "grocery" || next === "progress") && activePlan?.response.status !== "success") {
+      setView("plan");
+      setNotice({ tone: "info", text: "Generate your first plan to open groceries and progress." });
+      return;
+    }
+    setView(next);
+    setNotice(null);
+  }
+
+  function requestGeneration() {
+    setView("plan");
+    setGenerationOpen(true);
+  }
 
   async function loadWorkspace(nextUid: string) {
     const [storedProfile, storedPantry, cachedRecipes, storedPlans, storedActive, pending] = await Promise.all([
@@ -150,7 +227,7 @@ export default function App() {
     setActivePlan(storedActive);
     setPendingCount(pending.length);
 
-    if (nextUid !== GUEST_UID) {
+    if (!demo && nextUid !== GUEST_UID) {
       const summary = await syncWithCloud(nextUid);
       setSyncSummary(summary);
       if (summary.status === "restored") {
@@ -167,7 +244,7 @@ export default function App() {
       }
     }
 
-    if (online) {
+    if (online && !demo) {
       await refreshRecipeCatalog(false);
     }
   }
@@ -207,6 +284,7 @@ export default function App() {
   }
 
   async function signOut() {
+    if (demo) { window.location.assign("?"); return; }
     await signOutFirebase();
     await clearSession();
     setSession(null);
@@ -226,11 +304,12 @@ export default function App() {
       isProfileCompleted: true,
       updatedAtMs: Date.now()
     };
-    const saved = await saveProfile(uid, completed);
+    const saved = await saveProfile(uid, completed, { queue: !demo });
     setProfile(saved);
     setPendingCount((await listPendingOperations(uid)).length);
     if (session?.mode === "firebase") setSyncSummary(await syncWithCloud(uid));
-    setNotice({ tone: "success", text: "Profile saved on this phone." });
+    setPreferencesChanged(Boolean(activePlan));
+    setNotice({ tone: "success", text: "Profile saved. Review your current plan to apply your updated preferences." });
   }
 
   async function addPantryItem(input: { name: string; quantity: string; expiryDate: string }) {
@@ -242,11 +321,12 @@ export default function App() {
       expiryDate: input.expiryDate || undefined,
       updatedAtMs: Date.now()
     };
-    await upsertPantryEntry(uid, entry);
+    await upsertPantryEntry(uid, entry, { queue: !demo });
     const nextPantry = await listPantry(uid);
     setPantry(nextPantry);
     const nextProfile = { ...profile, pantryItems: pantryNames(nextPantry), updatedAtMs: Date.now() };
-    setProfile(await saveProfile(uid, nextProfile));
+    setProfile(await saveProfile(uid, nextProfile, { queue: !demo }));
+    setPreferencesChanged(Boolean(activePlan));
     setPendingCount((await listPendingOperations(uid)).length);
   }
 
@@ -261,31 +341,46 @@ export default function App() {
 
   async function handleGeneratePlan() {
     if (!uid) return;
+    setGenerationOpen(false);
     setBusy(true);
     setNotice(null);
+    setPlanningFailure(null);
     try {
       const request = {
         profile: toBackendProfile(profile, pantry),
         days: 7,
         mealsPerDay: 3,
-        startDate: new Date().toISOString().slice(0, 10)
+        startDate: localDateToken(new Date())
       };
-      const response = await generatePlan(request);
+      const liveCatalog = demo ? await fetchDemoRecipeCatalog() : null;
+      const response = await (demo ? generateDemoPlan(request) : generatePlan(request));
       if (response.status === "success") {
-        const snapshot = await savePlanSnapshot(uid, response, "backend");
+        if (liveCatalog) {
+          await cacheRecipes(liveCatalog);
+          setRecipes((current) => [...new Map([...current, ...liveCatalog].map((recipe) => [recipe.id, recipe])).values()]);
+        }
+        const snapshot = await savePlanSnapshot(uid, response, "backend", { queue: !demo });
         const [nextPlans, pending] = await Promise.all([listPlanSnapshots(uid), listPendingOperations(uid)]);
         setActivePlan(snapshot);
+        setPreferencesChanged(false);
+        setPlannerConnected(true);
         setPlans(nextPlans);
         setPendingCount(pending.length);
         setView("plan");
-        setNotice({ tone: "success", text: "Your weekly plan is ready and saved on this phone." });
+        setNotice({ tone: "success", text: "Your weekly plan is ready." });
         if (session?.mode === "firebase") setSyncSummary(await syncWithCloud(uid));
       } else {
-        setActivePlan(temporaryPlanSnapshot(uid, response));
+        setPlanningFailure(response);
         setView("plan");
         setNotice({ tone: "warning", text: response.message || "No safe plan was found for the current hard constraints." });
       }
     } catch (error) {
+      if (demo) {
+        setPlannerConnected(false);
+        setNotice({ tone: "warning", text: "We couldn’t create your plan right now. Your saved week is unchanged. Please try again." });
+        setView("plan");
+        return;
+      }
       const fallback = await resolveOfflinePlanFallback(uid);
       const plannerError = formatError(error, "");
       if (fallback.kind === "saved-plan") {
@@ -309,7 +404,7 @@ export default function App() {
     setSelectedRecipeId(recipeId);
     if (recipesById.has(recipeId) || !online) return;
     try {
-      const recipe = await fetchRecipe(recipeId);
+      const recipe = await (demo ? fetchDemoRecipe(recipeId) : fetchRecipe(recipeId));
       setRecipes((current) => {
         const existing = current.filter((item) => item.id !== recipe.id);
         return [...existing, recipe].sort((a, b) => a.title.localeCompare(b.title));
@@ -317,6 +412,30 @@ export default function App() {
     } catch {
       setNotice({ tone: "warning", text: "Recipe details are not ready yet. Try again after recipes finish loading." });
     }
+  }
+
+  async function loadSwapOptions(mealLabel: string, currentRecipeId: string) {
+    if (!activePlan) return [];
+    const options = await fetchDemoSwapOptions(toBackendProfile(profile, pantry), mealLabel, currentRecipeId, activePlan.response.days.flatMap((day) => day.meals.map((meal) => meal.recipeId)));
+    const details = await Promise.all(options.map((option) => fetchDemoRecipe(option.id)));
+    setRecipes((current) => [...new Map([...current, ...details].map((recipe) => [recipe.id, recipe])).values()]);
+    return details;
+  }
+
+  async function replaceMeal(dayIndex: number, mealIndex: number, recipe: RecipeDetail) {
+    if (!activePlan || busy) return;
+    setBusy(true);
+    try {
+      const response = await swapDemoMeal(toBackendProfile(profile, pantry), activePlan.response.days, dayIndex, mealIndex, recipe.id, localDateToken(startOfPlanWeek(activePlan)));
+      if (response.status !== "success") throw new Error("This replacement doesn’t meet your plan’s food rules, nutrition, variety, or budget. Please choose another meal.");
+      await cacheRecipes([recipe]);
+      const snapshot = await savePlanSnapshot(uid, { ...response, planId: activePlan.planId, weekLabel: activePlan.response.weekLabel }, "backend", { queue: false, generatedAtMs: activePlan.generatedAtMs });
+      setActivePlan(snapshot);
+      setPlanningFailure(null);
+      setPreferencesChanged(false);
+      setPlans(await listPlanSnapshots(uid));
+      setNotice({ tone: "success", text: "Meal replaced. Your nutrition totals and grocery list have been updated." });
+    } finally { setBusy(false); }
   }
 
   async function activateSavedPlan(planId: string) {
@@ -328,12 +447,16 @@ export default function App() {
     setView("plan");
   }
 
+  if (initializing) return <main className="demo-loading" role="status">Preparing your sample week…</main>;
+  if (initializationError) return <main className="demo-loading"><p role="alert">{initializationError}</p><button type="button" onClick={() => window.location.reload()}>Reload demo</button></main>;
   if (!session) {
     return <AuthGate onGuest={continueAsGuest} onSignedIn={handleSignedIn} />;
   }
 
   return (
-    <div className="app-shell">
+    <div className={demo ? `portfolio-page${embedded ? " portfolio-embed" : ""}` : undefined}>
+      {demo ? <PortfolioDemo onReset={() => setResetOpen(true)} onGenerate={requestGeneration} busy={busy} connected={plannerConnected} /> : null}
+    <div className={`app-shell${demo ? " portfolio-app" : ""}`}>
       <main className="workspace">
         {view !== "settings" ? (
           <AndroidTopHeader
@@ -341,13 +464,16 @@ export default function App() {
             online={online}
             syncSummary={syncSummary}
             pendingCount={pendingCount}
-            onSettings={() => setView("settings")}
+            onSettings={openSettings}
             onNotifications={() => setNotificationsOpen(true)}
           />
         ) : null}
-        {view !== "home" && view !== "settings" ? <AvatarHeader title={titleForView(view)} subtitle={subtitleForView(view, profile)} online={online} /> : null}
+        {view !== "home" && view !== "settings" ? <AvatarHeader title={titleForView(view)} subtitle={subtitleForView(view, profile)} online={online} avatarId={profile.avatarId} onSettings={openSettings} /> : null}
 
         {notice ? <StatusBanner tone={notice.tone} text={notice.text} /> : null}
+        {view === "plan" && preferencesChanged ? <div className="plan-review-notice"><strong>Review current plan</strong><p>Your preferences changed. Create a new plan to apply your food rules and budget.</p></div> : null}
+        {view === "plan" && planningFailure ? <NoSafePlan plan={planningFailure} /> : null}
+        {busy ? <div className="planning-progress" role="status"><strong>Creating your weekly plan…</strong><p>Checking your food rules, nutrition, variety, and budget.</p></div> : null}
         {!online ? (
           <StatusBanner
             tone="warning"
@@ -365,8 +491,8 @@ export default function App() {
             busy={busy}
             onOpenRecipe={openRecipe}
             onOpenPlan={() => setView("plan")}
-            onOpenProgress={() => setView("progress")}
-            onOpenSettings={() => setView("settings")}
+            onOpenProgress={() => navigate("progress")}
+            onOpenSettings={openSettings}
           />
         ) : null}
         {view === "plan" ? (
@@ -374,9 +500,9 @@ export default function App() {
             snapshot={activePlan}
             recipesById={recipesById}
             busy={busy}
-            onGenerate={handleGeneratePlan}
+            onGenerate={requestGeneration}
             onOpenRecipe={openRecipe}
-            onOpenGrocery={() => setView("grocery")}
+            onOpenGrocery={() => navigate("grocery")}
             mealLogState={mealLogState}
             onMealStatusChange={(key, status) =>
               setMealLogState((current) => {
@@ -386,6 +512,8 @@ export default function App() {
                 return next;
               })
             }
+            onLoadSwapOptions={demo ? loadSwapOptions : undefined}
+            onSwapMeal={demo ? replaceMeal : undefined}
           />
         ) : null}
         {view === "grocery" ? (
@@ -404,7 +532,7 @@ export default function App() {
             onOpenSupport={() => setView("support")}
           />
         ) : null}
-        {view === "support" ? <SupportView onOpenMealPlan={() => setView("plan")} /> : null}
+        {view === "support" ? <SupportView onOpenMealPlan={() => setView("plan")} demo={demo} /> : null}
         {view === "settings" ? (
           <SettingsView
             profile={profile}
@@ -414,7 +542,7 @@ export default function App() {
             session={session}
             pendingCount={pendingCount}
             onSaveProfile={(nextProfile) => persistProfile(nextProfile)}
-            onBack={() => setView("home")}
+            onBack={() => setView(settingsReturnView)}
             onClearWeekData={async () => {
               if (!uid) return;
               await clearUserWeekData(uid);
@@ -427,8 +555,15 @@ export default function App() {
           />
         ) : null}
       </main>
+      {resetOpen ? <ConfirmDialog title="Reset the demo?" text="This replaces only the fictional demo workspace with its starting sample week. Your regular app data is separate." confirmLabel="Reset sample workspace" onCancel={() => setResetOpen(false)} onConfirm={async () => {
+        setResetOpen(false);
+        setBusy(true);
+        try { await resetDemo(); window.location.reload(); }
+        catch { setNotice({ tone: "danger", text: "The demo could not be reset. Please reload and try again." }); setBusy(false); }
+      }} /> : null}
 
-      {view !== "settings" ? <nav className="bottom-nav" aria-label="Primary"><Nav view={view} onView={setView} compact /></nav> : null}
+      {generationOpen ? <ConfirmDialog title={activePlan ? "Replace this week’s plan?" : "Generate your weekly plan?"} text={`We’ll use your saved preferences: ${moneyPhp(profile.weeklyBudgetPhp)} weekly budget, ${profile.maxCookingTimeMinutes} minutes cooking, ${profile.allergies.length ? `allergies: ${profile.allergies.join(", ")}` : "no allergies saved"}. Your saved week stays available if planning fails.`} confirmLabel={activePlan ? "Replace week" : "Generate plan"} cancelLabel={activePlan ? "Keep this week" : "Cancel"} onCancel={() => setGenerationOpen(false)} onConfirm={handleGeneratePlan} /> : null}
+      {view !== "settings" ? <nav className="bottom-nav" aria-label="Primary"><Nav view={view} onView={navigate} compact /></nav> : null}
 
       {selectedRecipeId ? (
         <RecipeDetailsView
@@ -464,6 +599,7 @@ export default function App() {
         />
       ) : null}
     </div>
+    </div>
   );
 }
 
@@ -486,9 +622,6 @@ function AndroidTopHeader({
     <header className="android-top-header">
       <BrandMark />
       <div className="android-header-actions">
-        <button className="image-icon-button" type="button" onClick={onNotifications} title="Notifications">
-          <img src="/images/pcosina-header-notification.png" alt="" />
-        </button>
         <button className="image-icon-button" type="button" onClick={onSettings} title="Settings">
           <img src="/images/pcosina-header-settings.png" alt="" />
         </button>
@@ -496,11 +629,7 @@ function AndroidTopHeader({
           {online ? "Online" : "Offline"}
         </span>
       </div>
-      <div className="header-sync-line">
-        <span>{session.mode === "guest" ? "Guest mode" : session.email || "Google account"}</span>
-        <span>{pendingCount ? `${pendingCount} saved change${pendingCount === 1 ? "" : "s"}` : "Everything saved on this phone"}</span>
-        {syncSummary?.status === "failed" ? <span>Save will retry later</span> : null}
-      </div>
+
     </header>
   );
 }
@@ -560,7 +689,7 @@ function formatWebReminderTime(value: string): string {
   return `${hour % 12 || 12}:${minute} ${suffix}`;
 }
 
-function AvatarHeader({ title, subtitle, online }: { title: string; subtitle: string; online: boolean }) {
+function AvatarHeader({ title, subtitle, online, avatarId, onSettings }: { title: string; subtitle: string; online: boolean; avatarId?: string; onSettings?: () => void }) {
   const today = new Date().toLocaleDateString("en-PH", {
     weekday: "long",
     month: "short",
@@ -568,7 +697,7 @@ function AvatarHeader({ title, subtitle, online }: { title: string; subtitle: st
   });
   return (
     <section className="avatar-header">
-      <img className="avatar-header-art" src="/images/avatar-doctor-dog.png" alt="" />
+      <button className="avatar-profile-button" type="button" aria-label="Open profile settings" onClick={onSettings}><img className="avatar-header-art" src={avatarImage(avatarId)} alt="" /></button>
       <div className="avatar-header-copy">
         <p className="eyebrow">Good food, good mood.</p>
         <h1>{title}</h1>
@@ -578,9 +707,7 @@ function AvatarHeader({ title, subtitle, online }: { title: string; subtitle: st
           {today}
         </span>
       </div>
-      <span className={online ? "avatar-status online" : "avatar-status offline"}>
-        {online ? "Online and ready." : "Offline mode."}
-      </span>
+
     </section>
   );
 }
@@ -682,7 +809,7 @@ export function HomeView({
   return (
     <section className="android-home-layout">
       <button className="android-home-welcome" type="button" onClick={onOpenSettings}>
-        <img src="/images/avatar-doctor-dog.png" alt="" />
+        <img src={avatarImage(profile.avatarId)} alt="" />
         <div>
           <p className="eyebrow">Good food, good mood.</p>
           <h1>Welcome, {profile.displayName || "there"}!</h1>
@@ -824,6 +951,7 @@ function AuthGate({ onGuest, onSignedIn }: { onGuest: () => void; onSignedIn: (s
             <User size={18} />
             <span>Continue as guest</span>
           </button>
+          <a className="portfolio-demo-link" href="?demo=1">Try the interactive portfolio demo</a>
           {!configured ? <p className="field-note">Google sign-in needs the PCOSina Firebase web setup on this computer.</p> : null}
           {error ? <p className="error-copy">{friendlyAuthError(error)}</p> : null}
         </div>
@@ -858,6 +986,7 @@ function Nav({ view, onView, compact = false }: { view: View; onView: (view: Vie
         <button
           key={item.view}
           type="button"
+          aria-current={view === item.view ? "page" : undefined}
           className={`${view === item.view ? "active" : ""}${item.center ? " center" : ""}`}
           onClick={() => onView(item.view)}
           title={item.label}
@@ -875,7 +1004,7 @@ function Nav({ view, onView, compact = false }: { view: View; onView: (view: Vie
 function StatusBanner({ tone, text }: { tone: NoticeTone; text: string }) {
   const Icon = tone === "success" ? CheckCircle2 : tone === "danger" ? AlertTriangle : tone === "warning" ? WifiOff : Info;
   return (
-    <div className={`status-banner ${tone}`}>
+    <div className={`status-banner ${tone}`} role={tone === "danger" || tone === "warning" ? "alert" : "status"}>
       <Icon size={18} />
       <span>{text}</span>
     </div>
@@ -967,17 +1096,17 @@ function ProfileView({
             Variety
             <select value={profile.varietyPreference} onChange={(event) => patch({ varietyPreference: event.target.value })}>
               <option>Balanced</option>
-              <option>High Variety</option>
-              <option>Repeat Friendly</option>
+              <option value="High">High Variety</option>
+              <option value="Low">Low Variety</option>
             </select>
           </label>
           <label>
             Priority
             <select value={profile.planningPriority} onChange={(event) => patch({ planningPriority: event.target.value })}>
               <option>Balanced</option>
-              <option>Budget</option>
-              <option>Nutrition</option>
-              <option>Pantry Use</option>
+              <option>Budget First</option>
+              <option>Variety First</option>
+              <option>Nutrition Tight</option>
             </select>
           </label>
         </div>
@@ -1088,7 +1217,10 @@ export function PlanView({
   onOpenRecipe,
   onOpenGrocery,
   mealLogState,
-  onMealStatusChange
+  onMealStatusChange,
+  previewOnlySwaps = false,
+  onLoadSwapOptions,
+  onSwapMeal
 }: {
   snapshot: PlanSnapshot | null;
   recipesById: Map<string, RecipeDetail>;
@@ -1098,10 +1230,22 @@ export function PlanView({
   onOpenGrocery: () => void;
   mealLogState: Record<string, MealLogStatus>;
   onMealStatusChange: (key: string, status: MealLogStatus) => void;
+  previewOnlySwaps?: boolean;
+  onLoadSwapOptions?: (mealLabel: string, currentRecipeId: string) => Promise<RecipeDetail[]>;
+  onSwapMeal?: (dayIndex: number, mealIndex: number, recipe: RecipeDetail) => Promise<void>;
 }) {
   const [selectedDayIndex, setSelectedDayIndex] = useState(() => snapshot ? selectedPlanDayIndex(snapshot) : 0);
   const [swappedMeals, setSwappedMeals] = useState<Record<string, { recipeId: string; title: string }>>({});
   const [swapMessage, setSwapMessage] = useState<string | null>(null);
+  const [remoteSwapOptions, setRemoteSwapOptions] = useState<RecipeDetail[]>([]);
+  const [swapLoading, setSwapLoading] = useState(false);
+  const [swapError, setSwapError] = useState<string | null>(null);
+  const [checkInMeal, setCheckInMeal] = useState<string | null>(null);
+  const [checkInEnergy, setCheckInEnergy] = useState(3);
+  const [checkInFullness, setCheckInFullness] = useState(3);
+  const [checkInCravings, setCheckInCravings] = useState(3);
+  const [checkInSatisfaction, setCheckInSatisfaction] = useState(3);
+  const [checkInNote, setCheckInNote] = useState("");
   const [swapTarget, setSwapTarget] = useState<{
     slotKey: string;
     mealLabel: string;
@@ -1116,12 +1260,22 @@ export function PlanView({
   useEffect(() => {
     if (snapshot) setSelectedDayIndex(selectedPlanDayIndex(snapshot));
   }, [snapshot?.planId]);
+  useEffect(() => {
+    if (!swapTarget || !onLoadSwapOptions) return;
+    let cancelled = false;
+    setSwapLoading(true); setSwapError(null); setRemoteSwapOptions([]);
+    onLoadSwapOptions(swapTarget.mealLabel, swapTarget.currentRecipeId).then((options) => {
+      if (!cancelled) setRemoteSwapOptions(options);
+    }).catch(() => { if (!cancelled) setSwapError("Meal alternatives couldn’t load. Close this window and try again."); })
+      .finally(() => { if (!cancelled) setSwapLoading(false); });
+    return () => { cancelled = true; };
+  }, [swapTarget]);
   if (!snapshot) {
     return (
       <EmptyState
         icon={CalendarDays}
-        title="No saved plan"
-        text="Generate a weekly plan and it will stay available on this phone."
+        title="No meal plan yet"
+        text="Ready to start your first weekly plan?"
         action={
           <button className="icon-text-button primary" type="button" onClick={onGenerate} disabled={busy}>
             <Utensils size={18} />
@@ -1160,7 +1314,7 @@ export function PlanView({
       ? "Finish final day first"
       : `Available after ${planEndDate.toLocaleDateString("en-PH", { month: "short", day: "numeric" })}`;
 
-  const swapOptions = swapTarget
+  const swapOptions = onLoadSwapOptions ? remoteSwapOptions : swapTarget
     ? [...recipesById.values()]
         .filter((recipe) => recipe.id !== swapTarget.currentRecipeId)
         .filter((recipe) => {
@@ -1171,8 +1325,23 @@ export function PlanView({
         .slice(0, 5)
     : [];
 
-  function applySwap(recipe: RecipeDetail) {
+  async function applySwap(recipe: RecipeDetail) {
     if (!swapTarget) return;
+    if (onSwapMeal) {
+      setSwapLoading(true); setSwapError(null);
+      try {
+        const index = selectedMeals.findIndex((meal) => meal.recipeId === swapTarget.currentRecipeId && meal.mealLabel === swapTarget.mealLabel);
+        await onSwapMeal(dayIndex, index, recipe);
+        setSwapTarget(null);
+      } catch (error) { setSwapError(error instanceof Error && error.message.startsWith("This replacement") ? error.message : "We couldn’t replace this meal. Please try again. Your plan is unchanged."); }
+      finally { setSwapLoading(false); }
+      return;
+    }
+    if (previewOnlySwaps) {
+      onOpenRecipe(recipe.id);
+      setSwapTarget(null);
+      return;
+    }
     setSwappedMeals((current) => ({
       ...current,
       [swapTarget.slotKey]: { recipeId: recipe.id, title: recipe.title }
@@ -1184,6 +1353,7 @@ export function PlanView({
   return (
     <section className="plan-layout android-plan">
       <MealPlanWeekStrip snapshot={snapshot} days={plan.days} selectedDayIndex={dayIndex} onSelectDay={setSelectedDayIndex} />
+      <p className="meal-logging-guidance">{mealLoggingLock(snapshot, dayIndex, 0, mealLogState) || "Log or skip today’s meals in breakfast, lunch, and dinner order."}</p>
       <section className="android-plan-meals">
         <div className="meal-list">
           {selectedMeals.map((meal, mealIndex) => {
@@ -1194,6 +1364,7 @@ export function PlanView({
             const recipe = recipesById.get(currentRecipeId);
             const status = mealLogState[slotKey];
             const handled = status === "logged" || status === "skipped";
+            const loggingLocked = mealLoggingLock(snapshot, dayIndex, mealIndex, mealLogState);
             return (
               <article
                 className={`meal-outline-card android-plan-meal ${mealToneClass(meal.mealLabel)} ${status || ""}`}
@@ -1202,7 +1373,8 @@ export function PlanView({
                 tabIndex={0}
                 onClick={() => onOpenRecipe(currentRecipeId)}
                 onKeyDown={(event) => {
-                  if (event.key === "Enter" || event.key === " ") onOpenRecipe(currentRecipeId);
+                  if (event.target !== event.currentTarget) return;
+                  if (event.key === "Enter" || event.key === " ") { event.preventDefault(); onOpenRecipe(currentRecipeId); }
                 }}
               >
                 <img src={mealImage(meal.mealLabel)} alt="" />
@@ -1214,7 +1386,8 @@ export function PlanView({
                   <button
                     className={status === "logged" ? "selected" : ""}
                     type="button"
-                    disabled={handled}
+                    disabled={handled || Boolean(loggingLocked)}
+                    title={loggingLocked || undefined}
                     onClick={(event) => {
                       event.stopPropagation();
                       if (!handled) setLogPrompt({ slotKey, mealLabel: meal.mealLabel, title: currentTitle });
@@ -1226,6 +1399,8 @@ export function PlanView({
                   <button
                     className={status === "skipped" ? "selected muted" : "muted"}
                     type="button"
+                    disabled={Boolean(loggingLocked)}
+                    title={loggingLocked || undefined}
                     onClick={(event) => {
                       event.stopPropagation();
                       onMealStatusChange(slotKey, "skipped");
@@ -1239,7 +1414,7 @@ export function PlanView({
                 <button
                   className="android-swap-action"
                   type="button"
-                  disabled={handled}
+                  disabled={handled || busy}
                   onClick={(event) => {
                     event.stopPropagation();
                     if (handled) {
@@ -1300,6 +1475,7 @@ export function PlanView({
               <button className="primary-button" type="button" onClick={() => {
                 onMealStatusChange(logPrompt.slotKey, "logged");
                 setSwapMessage(`${logPrompt.mealLabel} logged.`);
+                setCheckInMeal(logPrompt.slotKey);
                 setLogPrompt(null);
               }}>Log meal</button>
             </div>
@@ -1307,20 +1483,36 @@ export function PlanView({
         </div>
       ) : null}
 
+      {checkInMeal ? <div className="android-modal-backdrop"><section className="android-modal" role="dialog" aria-modal="true" aria-label="Meal check-in">
+        <h2>How did that meal feel?</h2>
+        <LevelPicker label="Energy" value={checkInEnergy} onChange={setCheckInEnergy} />
+        <LevelPicker label="Fullness" value={checkInFullness} onChange={setCheckInFullness} />
+        <LevelPicker label="Cravings" value={checkInCravings} onChange={setCheckInCravings} reverse />
+        <LevelPicker label="Satisfaction" value={checkInSatisfaction} onChange={setCheckInSatisfaction} />
+        <label>Notes (optional)<textarea value={checkInNote} onChange={(event) => setCheckInNote(event.target.value.slice(0, 2000))} /></label>
+        <div className="android-dialog-actions"><button type="button" onClick={() => setCheckInMeal(null)}>Skip check-in</button><button className="primary-button" type="button" onClick={() => {
+          writeDemoState(`meal-check-in:${checkInMeal}`, { energy: checkInEnergy, fullness: checkInFullness, cravings: checkInCravings, satisfaction: checkInSatisfaction, note: checkInNote });
+          setCheckInMeal(null); setSwapMessage("Meal check-in saved.");
+        }}>Save check-in</button></div>
+      </section></div> : null}
+
       {swapTarget ? (
         <div className="android-modal-backdrop" role="presentation" onClick={() => setSwapTarget(null)}>
           <section className="android-modal android-plan-dialog" role="dialog" aria-modal="true" aria-label={`Swap ${swapTarget.mealLabel}`} onClick={(event) => event.stopPropagation()}>
             <div>
               <h2>Swap {swapTarget.mealLabel}</h2>
               <p>{swapTarget.currentTitle}</p>
+              {previewOnlySwaps ? <p>Browse recipe alternatives here. Replacing a meal needs a newly validated plan; use Generate live plan to apply your saved preferences.</p> : null}
             </div>
             <div className="android-swap-options">
+              {swapLoading ? <p role="status">Checking meal alternatives…</p> : null}
+              {swapError ? <p role="alert">{swapError}</p> : null}
               {swapOptions.length ? swapOptions.map((option) => (
-                <button type="button" key={option.id} onClick={() => applySwap(option)}>
+                <button type="button" key={option.id} disabled={swapLoading} onClick={() => applySwap(option)}>
                   <strong>{option.title}</strong>
                   <span>{option.mealType || swapTarget.mealLabel}</span>
                 </button>
-              )) : <p>No alternative meals are available right now.</p>}
+              )) : !swapLoading && !swapError ? <p>No alternative meals are available for your food rules.</p> : null}
             </div>
             <div className="android-dialog-actions">
               <button className="primary-button" type="button" onClick={() => setSwapTarget(null)}>Close</button>
@@ -1367,8 +1559,9 @@ function GroceryView({
   onAddPantry: (input: { name: string; quantity: string; expiryDate: string }) => Promise<void>;
 }) {
   const [selectedCategoryIndex, setSelectedCategoryIndex] = useState(0);
-  const [checkedItems, setCheckedItems] = useState<Set<string>>(new Set());
-  const [pantryOptOut, setPantryOptOut] = useState<Set<string>>(new Set());
+  const groceryRevision = `${snapshot?.planId ?? "none"}:${snapshot?.response.requestId ?? "initial"}`;
+  const [checkedItems, setCheckedItems] = useDemoSet(`grocery-checked:${groceryRevision}`);
+  const [pantryOptOut, setPantryOptOut] = useDemoSet(`grocery-pantry-opt-out:${groceryRevision}`);
   const [searchQuery, setSearchQuery] = useState("");
   const [filterOpen, setFilterOpen] = useState(false);
   const [filterScope, setFilterScope] = useState<"all" | "need" | "covered">("all");
@@ -1646,16 +1839,16 @@ export function ProgressView({
   const [highlightsOpen, setHighlightsOpen] = useState(false);
   const [checkInOpen, setCheckInOpen] = useState(false);
   const [reviewOpen, setReviewOpen] = useState(false);
-  const [energyLevel, setEnergyLevel] = useState(3);
-  const [moodLevel, setMoodLevel] = useState(3);
-  const [cravingsLevel, setCravingsLevel] = useState(3);
-  const [notes, setNotes] = useState("");
-  const [weightInput, setWeightInput] = useState("");
-  const [weeklyNotes, setWeeklyNotes] = useState("");
-  const [weeklySpendInput, setWeeklySpendInput] = useState("");
-  const [feedbackTags, setFeedbackTags] = useState<Set<string>>(new Set());
-  const [savedCheckIn, setSavedCheckIn] = useState(false);
-  const [savedReview, setSavedReview] = useState(false);
+  const [energyLevel, setEnergyLevel] = useDemoState(`progress-energy:${snapshot?.planId ?? "none"}`, 3);
+  const [moodLevel, setMoodLevel] = useDemoState(`progress-mood:${snapshot?.planId ?? "none"}`, 3);
+  const [cravingsLevel, setCravingsLevel] = useDemoState(`progress-cravings:${snapshot?.planId ?? "none"}`, 3);
+  const [notes, setNotes] = useDemoState(`progress-notes:${snapshot?.planId ?? "none"}`, "");
+  const [weightInput, setWeightInput] = useDemoState(`progress-weight:${snapshot?.planId ?? "none"}`, "");
+  const [weeklyNotes, setWeeklyNotes] = useDemoState(`progress-weekly-notes:${snapshot?.planId ?? "none"}`, "");
+  const [weeklySpendInput, setWeeklySpendInput] = useDemoState(`progress-spend:${snapshot?.planId ?? "none"}`, "");
+  const [feedbackTags, setFeedbackTags] = useDemoSet(`progress-feedback:${snapshot?.planId ?? "none"}`);
+  const [savedCheckIn, setSavedCheckIn] = useDemoState(`progress-check-in-saved:${snapshot?.planId ?? "none"}`, false);
+  const [savedReview, setSavedReview] = useDemoState(`progress-review-saved:${snapshot?.planId ?? "none"}`, false);
   const [visibleMonth, setVisibleMonth] = useState(() => new Date(new Date().getFullYear(), new Date().getMonth(), 1));
   const [selectedDate, setSelectedDate] = useState(() => localDateToken(new Date()));
   const plan = snapshot?.response;
@@ -1913,7 +2106,7 @@ function ProgressDropdown({
   );
 }
 
-function SupportView({ onOpenMealPlan }: { onOpenMealPlan: () => void }) {
+function SupportView({ onOpenMealPlan, demo = false }: { onOpenMealPlan: () => void; demo?: boolean }) {
   const [feedbackText, setFeedbackText] = useState("");
   const [feedbackStatus, setFeedbackStatus] = useState<string | null>(null);
   const trimmed = feedbackText.trim();
@@ -1940,10 +2133,10 @@ function SupportView({ onOpenMealPlan }: { onOpenMealPlan: () => void }) {
           disabled={!trimmed}
           onClick={() => {
             setFeedbackText("");
-            setFeedbackStatus("Feedback saved. Thank you.");
+            setFeedbackStatus(demo ? "Preview complete. No message was sent." : "Feedback delivery is not connected in this browser.");
           }}
         >
-          <span>Send feedback now</span>
+          <span>{demo ? "Preview feedback" : "Send feedback now"}</span>
         </button>
         {feedbackStatus ? <p className="inline-feedback">{feedbackStatus}</p> : null}
       </section>
@@ -2145,7 +2338,7 @@ export function SettingsView({
             {reminderFocus === "control" ? <>
               <header><h2>Reminder control</h2><p>Choose whether PCOSINA can nudge you on this phone and keep notifications respectful.</p></header>
               <SettingsToggle label="Turn reminders on" description="These reminders stay on this phone. Lock-screen text stays generic for privacy." checked={reminders.master} onChange={(master) => updateReminder({ master })} />
-              <div className="android-settings-inline">{reminders.master ? "Reminders are ready in this browser." : "Reminders are paused on this phone."}</div>
+              <div className="android-settings-inline">{reminders.master ? "Reminder preferences are saved in this browser. Background reminders run in the Android app." : "Reminders are paused on this phone."}</div>
             </> : null}
             {reminderFocus === "meals" ? <>
               <header><h2>Meal reminders</h2><p>Pick meal nudges that fit your day instead of chasing ideal times.</p></header>
@@ -2186,7 +2379,7 @@ export function SettingsView({
       </div>
 
       {avatarOpen ? <div className="android-modal-backdrop" role="presentation" onClick={() => setAvatarOpen(false)}><section className="android-modal android-avatar-dialog" role="dialog" aria-modal="true" aria-label="Name and Avatar" onClick={(event) => event.stopPropagation()}><div className="android-modal-head"><h2>Name and Avatar</h2><button type="button" onClick={() => setAvatarOpen(false)}>×</button></div><label>Edit your name<input value={nameDraft} maxLength={32} onChange={(event) => setNameDraft(event.target.value)} /></label><strong>Choose your avatar</strong><div className="android-avatar-grid">{avatarOptions.map((avatar) => <button className={avatarDraft === avatar.id ? "selected" : ""} type="button" key={avatar.id} aria-label={avatar.label} onClick={() => setAvatarDraft(avatar.id)}><img src={avatar.image} alt="" /><span>{avatarDraft === avatar.id ? "✓" : ""}</span></button>)}</div><button className="primary-button" type="button" onClick={saveAvatar}>Save Changes</button></section></div> : null}
-      {profileEditorOpen ? <div className="android-modal-backdrop" role="presentation" onClick={() => setProfileEditorOpen(false)}><section className="android-settings-editor" role="dialog" aria-modal="true" aria-label="Edit profile" onClick={(event) => event.stopPropagation()}><div className="android-modal-head"><h2>Edit my profile</h2><button type="button" onClick={() => setProfileEditorOpen(false)}>×</button></div><ProfileView profile={profile} setProfile={setProfile} onSave={() => { onSaveProfile(); setProfileEditorOpen(false); setFeedback("Profile saved on this phone."); }} /></section></div> : null}
+      {profileEditorOpen ? <div className="android-modal-backdrop" role="presentation" onClick={() => setProfileEditorOpen(false)}><section className="android-settings-editor" role="dialog" aria-modal="true" aria-label="Edit profile" onClick={(event) => event.stopPropagation()}><div className="android-modal-head"><h2>Edit my profile</h2><button type="button" aria-label="Close profile editor" onClick={() => setProfileEditorOpen(false)}>×</button></div><ProfileView profile={profile} setProfile={setProfile} onSave={() => { onSaveProfile(); setProfileEditorOpen(false); setFeedback("Profile saved on this phone."); }} /></section></div> : null}
       {clearOpen ? <ConfirmDialog title="Clear meal history?" text="This removes saved plans, grocery snapshots, and local adherence logs for this account. Your profile settings stay saved." confirmLabel="Clear history" destructive onCancel={() => setClearOpen(false)} onConfirm={async () => { await onClearWeekData(); setClearOpen(false); setFeedback("Meal history cleared."); }} /> : null}
       {logoutOpen ? <ConfirmDialog title="Logout?" text="You will need to sign in again. This does not delete this phone's saved account data." confirmLabel="Sign out" onCancel={() => setLogoutOpen(false)} onConfirm={onSignOut} /> : null}
     </section>
@@ -2218,8 +2411,24 @@ function SettingsTimeRow({ label, value, disabled, onChange }: { label: string; 
   return <label className="android-settings-time"><span>{label}</span><input type="time" value={value} disabled={disabled} onChange={(event) => onChange(event.target.value)} /></label>;
 }
 
-function ConfirmDialog({ title, text, confirmLabel, destructive = false, onCancel, onConfirm }: { title: string; text: string; confirmLabel: string; destructive?: boolean; onCancel: () => void; onConfirm: () => void | Promise<void> }) {
-  return <div className="android-modal-backdrop" role="presentation" onClick={onCancel}><section className="android-modal android-confirm-dialog" role="dialog" aria-modal="true" aria-label={title} onClick={(event) => event.stopPropagation()}><h2>{title}</h2><p>{text}</p><div><button type="button" onClick={onCancel}>Cancel</button><button className={destructive ? "destructive" : ""} type="button" onClick={onConfirm}>{confirmLabel}</button></div></section></div>;
+function ConfirmDialog({ title, text, confirmLabel, cancelLabel = "Cancel", destructive = false, onCancel, onConfirm }: { title: string; text: string; confirmLabel: string; cancelLabel?: string; destructive?: boolean; onCancel: () => void; onConfirm: () => void | Promise<void> }) {
+  useEffect(() => {
+    const previous = document.activeElement as HTMLElement | null;
+    const dialog = [...document.querySelectorAll<HTMLElement>('[role="dialog"]')].find((node) => node.getAttribute("aria-label") === title);
+    const buttons = dialog?.querySelectorAll<HTMLButtonElement>("button");
+    buttons?.[0]?.focus();
+    const keydown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") { event.preventDefault(); onCancel(); }
+      if (event.key === "Tab" && buttons?.length) {
+        const first = buttons[0], last = buttons[buttons.length - 1];
+        if (event.shiftKey && document.activeElement === first) { event.preventDefault(); last.focus(); }
+        else if (!event.shiftKey && document.activeElement === last) { event.preventDefault(); first.focus(); }
+      }
+    };
+    dialog?.addEventListener("keydown", keydown);
+    return () => { dialog?.removeEventListener("keydown", keydown); if (previous?.isConnected) previous.focus(); };
+  }, []);
+  return <div className="android-modal-backdrop" role="presentation" onClick={onCancel}><section className="android-modal android-confirm-dialog" role="dialog" aria-modal="true" aria-label={title} onClick={(event) => event.stopPropagation()}><h2>{title}</h2><p>{text}</p><div><button type="button" onClick={onCancel}>{cancelLabel}</button><button className={destructive ? "destructive" : ""} type="button" onClick={onConfirm}>{confirmLabel}</button></div></section></div>;
 }
 
 function SavedPlansView({
@@ -2301,7 +2510,8 @@ export function RecipeDetailsView({
     ? buildMealSlotKey(snapshot.planId, todayIndex, mealIndex, recipeId)
     : "";
   const status = slotKey ? mealLogState[slotKey] : undefined;
-  const canLog = Boolean(recipe && plannedMeal && slotKey && !status);
+  const loggingLock = snapshot && plannedMeal ? mealLoggingLock(snapshot, todayIndex, mealIndex, mealLogState) : "This meal is not scheduled for today.";
+  const canLog = Boolean(recipe && plannedMeal && slotKey && !status && !loggingLock);
   const loggedToday = snapshot && todayDay
     ? todayDay.meals.filter((meal, index) => mealLogState[buildMealSlotKey(snapshot.planId, todayIndex, index, meal.recipeId)] === "logged").length
     : 0;
@@ -2370,6 +2580,7 @@ export function RecipeDetailsView({
               {!plannedMeal ? (
                 <div className="android-recipe-locked"><ShieldCheck size={20} /><strong>Not in today’s plan</strong><span>You can only log meals that appear in today’s plan.</span></div>
               ) : null}
+              {loggingLock && !status ? <p className="meal-logging-guidance">{loggingLock}</p> : null}
               <button type="button" disabled={!canLog} onClick={logMeal}>
                 {status === "logged" ? <CheckCircle2 size={18} /> : <Utensils size={18} />}
                 {status === "logged" ? `${mealLabel} already logged` : status === "skipped" ? `${mealLabel} skipped in Plan` : plannedMeal ? `Log ${mealLabel} for today` : "Logging unavailable"}
@@ -2693,9 +2904,6 @@ function startOfPlanWeek(snapshot: PlanSnapshot): Date {
   const weekLabelDate = snapshot.response.weekLabel.match(/\d{4}-\d{2}-\d{2}/)?.[0];
   const parsed = weekLabelDate ? new Date(`${weekLabelDate}T00:00:00`) : new Date(snapshot.generatedAtMs);
   if (Number.isNaN(parsed.getTime())) return new Date();
-  const day = parsed.getDay();
-  const mondayOffset = day === 0 ? -6 : 1 - day;
-  parsed.setDate(parsed.getDate() + mondayOffset);
   parsed.setHours(0, 0, 0, 0);
   return parsed;
 }

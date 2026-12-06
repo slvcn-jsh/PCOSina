@@ -2,10 +2,13 @@ import { initializeApp, getApp, getApps, type FirebaseApp } from "firebase/app";
 import {
   getRedirectResult,
   getAuth,
+  initializeAuth,
+  inMemoryPersistence,
   GoogleAuthProvider,
   onAuthStateChanged,
   signInWithPopup,
   signInWithRedirect,
+  signInAnonymously,
   signOut as firebaseSignOut,
   type Auth,
   type User
@@ -29,6 +32,78 @@ interface FirebaseServices {
 }
 
 let services: FirebaseServices | null | undefined;
+let demoServices: { auth: Auth; appCheck: AppCheck } | undefined;
+let demoSignIn: Promise<User> | undefined;
+
+function firebaseOptions() {
+  return {
+    apiKey: import.meta.env.VITE_FIREBASE_API_KEY,
+    authDomain: import.meta.env.VITE_FIREBASE_AUTH_DOMAIN || `${import.meta.env.VITE_FIREBASE_PROJECT_ID}.firebaseapp.com`,
+    projectId: import.meta.env.VITE_FIREBASE_PROJECT_ID,
+    storageBucket: import.meta.env.VITE_FIREBASE_STORAGE_BUCKET,
+    messagingSenderId: import.meta.env.VITE_FIREBASE_MESSAGING_SENDER_ID,
+    appId: import.meta.env.VITE_FIREBASE_APP_ID
+  };
+}
+
+export function demoLivePlanningConfigured(): boolean {
+  return import.meta.env.VITE_PCOSINA_DEMO_LIVE_ENABLED === "true"
+    && Boolean(import.meta.env.VITE_PCOSINA_API_BASE_URL?.trim())
+    && firebaseConfigured()
+    && Boolean(import.meta.env.VITE_FIREBASE_APP_ID && import.meta.env.VITE_FIREBASE_APP_CHECK_SITE_KEY);
+}
+
+/** Create a separate, memory-only identity only when a visitor requests live planning. */
+export async function getDemoFirebaseHeaders(): Promise<Record<string, string>> {
+  let timeout: ReturnType<typeof setTimeout> | undefined;
+  try {
+    return await Promise.race([
+      resolveDemoFirebaseHeaders(),
+      new Promise<never>((_resolve, reject) => {
+        timeout = setTimeout(() => {
+          // The SDK has no cancellation API for this work. Release our cached
+          // attempt so a later click can retry, without starting an API request.
+          demoSignIn = undefined;
+          reject(new Error("Live demo access took too long. Your sample week is still available; try again later."));
+        }, 15_000);
+      })
+    ]);
+  } finally {
+    if (timeout !== undefined) clearTimeout(timeout);
+  }
+}
+
+async function resolveDemoFirebaseHeaders(): Promise<Record<string, string>> {
+  if (!demoLivePlanningConfigured()) {
+    throw new Error("Live planning is not configured for this demo. You can still explore the sample week.");
+  }
+  try {
+    if (!demoServices) {
+      const name = "pcosina-portfolio-demo";
+      const app = getApps().find((candidate) => candidate.name === name) || initializeApp(firebaseOptions(), name);
+      const appCheck = initializeAppCheck(app, {
+        provider: new ReCaptchaV3Provider(import.meta.env.VITE_FIREBASE_APP_CHECK_SITE_KEY!),
+        isTokenAutoRefreshEnabled: true
+      });
+      const auth = initializeAuth(app, { persistence: inMemoryPersistence });
+      demoServices = { auth, appCheck };
+    }
+    const { auth, appCheck } = demoServices;
+    if (!demoSignIn) {
+      demoSignIn = signInAnonymously(auth).then((credential) => credential.user);
+    }
+    const user = await demoSignIn;
+    const [token, checked] = await Promise.all([user.getIdToken(), getAppCheckToken(appCheck)]);
+    return { Authorization: `Bearer ${token}`, "X-Firebase-AppCheck": checked.token };
+  } catch (error) {
+    demoSignIn = undefined;
+    const code = typeof error === "object" && error !== null && "code" in error ? String(error.code) : "";
+    if (code === "auth/operation-not-allowed" || code === "auth/admin-restricted-operation") {
+      throw new Error("Live demo access is not enabled yet. You can still explore the sample week.");
+    }
+    throw new Error("Live demo access could not be verified. Your sample week is still available. Try again later.");
+  }
+}
 
 export function firebaseConfigured(): boolean {
   return Boolean(
@@ -44,16 +119,9 @@ export function getFirebaseServices(): FirebaseServices | null {
     return services;
   }
 
-  const app = getApps().length
+  const app = getApps().some((candidate) => candidate.name === "[DEFAULT]")
     ? getApp()
-    : initializeApp({
-        apiKey: import.meta.env.VITE_FIREBASE_API_KEY,
-        authDomain: import.meta.env.VITE_FIREBASE_AUTH_DOMAIN || `${import.meta.env.VITE_FIREBASE_PROJECT_ID}.firebaseapp.com`,
-        projectId: import.meta.env.VITE_FIREBASE_PROJECT_ID,
-        storageBucket: import.meta.env.VITE_FIREBASE_STORAGE_BUCKET,
-        messagingSenderId: import.meta.env.VITE_FIREBASE_MESSAGING_SENDER_ID,
-        appId: import.meta.env.VITE_FIREBASE_APP_ID
-      });
+    : initializeApp(firebaseOptions());
 
   const auth = getAuth(app);
   const firestore = getFirestore(app);

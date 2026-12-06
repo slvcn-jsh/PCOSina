@@ -11,17 +11,26 @@ ReactDOM.createRoot(document.getElementById("root") as HTMLElement).render(
 
 if ("serviceWorker" in navigator && import.meta.env.PROD) {
   window.addEventListener("load", () => {
-    navigator.serviceWorker.register("/service-worker.js").catch(() => {
+    const appBase = new URL(import.meta.env.BASE_URL, window.location.href);
+    navigator.serviceWorker.register(new URL("service-worker.js", appBase).href, { scope: appBase.pathname }).catch(() => {
       // Offline asset caching is opportunistic; the app still runs without SW registration.
     });
   });
 } else if ("serviceWorker" in navigator) {
+  const appBase = new URL(import.meta.env.BASE_URL, window.location.href);
+  const ownWorker = new URL("service-worker.js", appBase).href;
   navigator.serviceWorker.getRegistrations().then((registrations) => {
-    registrations.forEach((registration) => registration.unregister());
-  });
+    registrations.filter((registration) =>
+      registration.scope === appBase.href && [registration.active, registration.waiting, registration.installing]
+        .some((worker) => worker?.scriptURL === ownWorker)
+    ).forEach((registration) => { void registration.unregister().catch(() => {}); });
+  }).catch(() => { /* Storage may be unavailable in an embedded browser. */ });
   if ("caches" in window) {
     caches.keys().then((keys) => {
-      keys.filter((key) => key.startsWith("pcosina-web-shell")).forEach((key) => caches.delete(key));
-    });
+      const ownPrefix = `pcosina-web-shell:${encodeURIComponent(appBase.pathname)}:`;
+      keys.filter((key) => key.startsWith(ownPrefix)
+        || (appBase.pathname === "/" && ["pcosina-web-shell-v1", "pcosina-web-shell-v2"].includes(key)))
+        .forEach((key) => { void caches.delete(key).catch(() => {}); });
+    }).catch(() => { /* Offline caching is optional. */ });
   }
 }

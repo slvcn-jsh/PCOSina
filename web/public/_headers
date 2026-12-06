@@ -1,0 +1,7 @@
+/*
+  Content-Security-Policy: frame-ancestors 'self' https://joshuasalvacion.dev https://www.joshuasalvacion.dev
+  Permissions-Policy: camera=(), microphone=(), geolocation=()
+  X-Content-Type-Options: nosniff
+
+/service-worker.js
+  Cache-Control: public, max-age=0, must-revalidate

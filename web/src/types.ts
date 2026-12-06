@@ -205,7 +205,7 @@ export interface PlanSnapshot {
   generatedAtMs: number;
   updatedAtMs: number;
   active: boolean;
-  source: "backend" | "cloud" | "restored-cache";
+  source: "backend" | "cloud" | "restored-cache" | "demo";
   response: GeneratePlanResponse;
 }
 

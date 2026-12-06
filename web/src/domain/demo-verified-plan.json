@@ -1,0 +1,1170 @@
+{
+  "profile": {
+    "displayName": "Alex",
+    "age": 25,
+    "heightCm": 160,
+    "weightKg": 65,
+    "heightUnit": "cm",
+    "weightUnit": "kg",
+    "activityLevel": "Lightly Active",
+    "goal": "General Health",
+    "symptoms": [],
+    "comorbidities": [],
+    "dietaryRestrictions": [],
+    "allergies": [],
+    "weeklyBudgetPhp": 4000,
+    "maxCookingTimeMinutes": 60,
+    "varietyPreference": "Low",
+    "planningPriority": "Budget First",
+    "preferredMarketType": "Wet Market",
+    "pantryItems": [],
+    "isProfileCompleted": true
+  },
+  "response": {
+    "weekLabel": "PCOSINA 7-Day Plan",
+    "days": [
+      {
+        "dayLabel": "Sat",
+        "meals": [
+          {
+            "mealLabel": "Breakfast",
+            "recipeId": "ph_form_038",
+            "title": "Chicken Okra Kidney Breakfast Plate"
+          },
+          {
+            "mealLabel": "Lunch",
+            "recipeId": "ph_form_073",
+            "title": "Squid Okra Kidney Lunch Plate"
+          },
+          {
+            "mealLabel": "Dinner",
+            "recipeId": "ph_form_027",
+            "title": "Chicken Sitaw Malunggay Dinner Plate"
+          }
+        ],
+        "totalCalories": 1717
+      },
+      {
+        "dayLabel": "Sun",
+        "meals": [
+          {
+            "mealLabel": "Breakfast",
+            "recipeId": "ph_form_038",
+            "title": "Chicken Okra Kidney Breakfast Plate"
+          },
+          {
+            "mealLabel": "Lunch",
+            "recipeId": "ph_form_029",
+            "title": "Bangus Pinakbet Lunch Plate"
+          },
+          {
+            "mealLabel": "Dinner",
+            "recipeId": "ph_form_027",
+            "title": "Chicken Sitaw Malunggay Dinner Plate"
+          }
+        ],
+        "totalCalories": 1800
+      },
+      {
+        "dayLabel": "Mon",
+        "meals": [
+          {
+            "mealLabel": "Breakfast",
+            "recipeId": "ph_674",
+            "title": "Chicken Bistek Complete Plate"
+          },
+          {
+            "mealLabel": "Lunch",
+            "recipeId": "ph_form_073",
+            "title": "Squid Okra Kidney Lunch Plate"
+          },
+          {
+            "mealLabel": "Dinner",
+            "recipeId": "ph_rnd_003",
+            "title": "Bangus with Monggo-Malunggay Plate"
+          }
+        ],
+        "totalCalories": 1889
+      },
+      {
+        "dayLabel": "Tue",
+        "meals": [
+          {
+            "mealLabel": "Breakfast",
+            "recipeId": "ph_80",
+            "title": "Bacon and Egg Filipino Chicken Adobo Complete Plate"
+          },
+          {
+            "mealLabel": "Lunch",
+            "recipeId": "ph_qk_065",
+            "title": "Garbanzo Ampalaya Garlic Complete Plate"
+          },
+          {
+            "mealLabel": "Dinner",
+            "recipeId": "ph_budget_010",
+            "title": "Sardines Pechay Egg Complete Plate"
+          }
+        ],
+        "totalCalories": 1727
+      },
+      {
+        "dayLabel": "Wed",
+        "meals": [
+          {
+            "mealLabel": "Breakfast",
+            "recipeId": "ph_budget_072",
+            "title": "Egg Kidney Malunggay Budget Breakfast Plate"
+          },
+          {
+            "mealLabel": "Lunch",
+            "recipeId": "ph_284",
+            "title": "Adobo Steak Complete Plate"
+          },
+          {
+            "mealLabel": "Dinner",
+            "recipeId": "ph_rnd_003",
+            "title": "Bangus with Monggo-Malunggay Plate"
+          }
+        ],
+        "totalCalories": 1747
+      },
+      {
+        "dayLabel": "Thu",
+        "meals": [
+          {
+            "mealLabel": "Breakfast",
+            "recipeId": "ph_form_038",
+            "title": "Chicken Okra Kidney Breakfast Plate"
+          },
+          {
+            "mealLabel": "Lunch",
+            "recipeId": "ph_form_029",
+            "title": "Bangus Pinakbet Lunch Plate"
+          },
+          {
+            "mealLabel": "Dinner",
+            "recipeId": "ph_rnd_003",
+            "title": "Bangus with Monggo-Malunggay Plate"
+          }
+        ],
+        "totalCalories": 1839
+      },
+      {
+        "dayLabel": "Fri",
+        "meals": [
+          {
+            "mealLabel": "Breakfast",
+            "recipeId": "ph_form_038",
+            "title": "Chicken Okra Kidney Breakfast Plate"
+          },
+          {
+            "mealLabel": "Lunch",
+            "recipeId": "ph_form_029",
+            "title": "Bangus Pinakbet Lunch Plate"
+          },
+          {
+            "mealLabel": "Dinner",
+            "recipeId": "ph_rnd_003",
+            "title": "Bangus with Monggo-Malunggay Plate"
+          }
+        ],
+        "totalCalories": 1839
+      }
+    ],
+    "status": "success",
+    "message": "Success",
+    "explanation": {
+      "fallbackUsed": false,
+      "authority": "cp-sat",
+      "confidenceScore": 75,
+      "targetCalories": 1875,
+      "avgCalories": 1794,
+      "avgCaloriesDeviation": 85,
+      "targetProtein": 117,
+      "avgProtein": 96,
+      "targetCarbs": 187,
+      "avgCarbs": 227,
+      "targetFats": 72,
+      "avgFats": 55,
+      "toleranceUsed": 0.30000000000000004,
+      "maxPerWeek": 6,
+      "pantryMatches": 0,
+      "uniqueVegTokens": 10,
+      "uniqueRecipeCount": 11,
+      "maxRecipeRepeatCount": 4,
+      "repeatedRecipeCount": 5,
+      "ingredientFamilyCounts": {
+        "beef": 1,
+        "chicken": 8,
+        "egg": 3,
+        "fish": 8,
+        "munggo": 5,
+        "shellfish": 2,
+        "tofu_soy": 3
+      },
+      "dominantIngredientFamily": "fish",
+      "dominantIngredientFamilyCount": 8,
+      "budgetWeekly": 4000.0,
+      "estimatedWeeklyCost": 1628,
+      "restrictionCount": 0,
+      "candidatePoolSize": 70,
+      "selectedMeals": 21,
+      "budgetHardCapApplied": true,
+      "goalValue": "General Health",
+      "symptomSelections": [],
+      "profileRuleEffects": {
+        "hardFilters": [
+          "Cooking time is capped at 60 minutes.",
+          "Weekly budget is capped at ₱4000."
+        ],
+        "softDrivers": [
+          "Activity level changes calorie target (Lightly Active).",
+          "PCOS wellness nutrition policy uses a single macro target policy.",
+          "Variety preference changes repeat pressure (Low).",
+          "Planning priority changes optimization weights (Budget First).",
+          "Goal affects solver targets and stage-1 scoring (General Health)."
+        ],
+        "shoppingFactors": [
+          "Grocery quantities and estimated cost are scoped to the primary user."
+        ],
+        "advisoryLimits": [
+          "Sodium and sugar are target limits minimized through overage penalties, not hard infeasibility gates."
+        ],
+        "trackingOnly": [
+          "Symptoms are optional; no symptom-specific nudges are active."
+        ]
+      },
+      "plannerContract": [
+        {
+          "field": "allergies",
+          "classification": "hard",
+          "enforcement": "Stage 1 excludes recipes with matching allergen families or custom excluded ingredients.",
+          "active": false
+        },
+        {
+          "field": "dietaryRestrictions",
+          "classification": "hard",
+          "enforcement": "Stage 1 excludes recipes incompatible with supported restriction rules.",
+          "active": false
+        },
+        {
+          "field": "weeklyBudgetPhp",
+          "classification": "hard",
+          "enforcement": "Stage 2 enforces total estimated plan cost <= weekly budget when a budget is set.",
+          "active": true
+        },
+        {
+          "field": "maxCookingTimeMinutes",
+          "classification": "hard",
+          "enforcement": "Stage 1 excludes recipes above the saved maximum cooking time.",
+          "active": true
+        },
+        {
+          "field": "calories/protein/carbs/fats/fiber",
+          "classification": "hard",
+          "enforcement": "Stage 2 applies daily calorie, macro, and fiber bounds for each solve attempt.",
+          "active": true
+        },
+        {
+          "field": "sodiumMg/sugarGrams",
+          "classification": "advisory",
+          "enforcement": "Stage 2 minimizes sodium and sugar overage variables instead of rejecting every overage.",
+          "active": true
+        },
+        {
+          "field": "goal",
+          "classification": "soft",
+          "enforcement": "Goal changes calorie targets, nutrition nudges, and candidate scoring, while preserving hard filters.",
+          "active": true
+        },
+        {
+          "field": "targetWeightKg/targetDate/weeklyWeightChangeGoalKg",
+          "classification": "tracking",
+          "enforcement": "Stored as progress-support context; Android guardrails and opt-in feedback tags decide whether future plans are adjusted.",
+          "active": false
+        },
+        {
+          "field": "symptoms",
+          "classification": "soft",
+          "enforcement": "Selected symptoms add deterministic nutrition and scoring nudges.",
+          "active": false
+        },
+        {
+          "field": "varietyPreference/planningPriority",
+          "classification": "soft",
+          "enforcement": "Preference values change optimization weights and retry ordering.",
+          "active": true
+        },
+        {
+          "field": "pantryItems",
+          "classification": "soft",
+          "enforcement": "Pantry overlap is scored, optionally thresholded in Stage 1, and rewarded in Stage 2; Android grocery coverage evaluates saved pantry quantities after planning.",
+          "active": false
+        },
+        {
+          "field": "displayName/comorbidities",
+          "classification": "tracking",
+          "enforcement": "Stored for profile context and continuity; not used as solver hard constraints.",
+          "active": true
+        }
+      ],
+      "symptomStrategy": [],
+      "candidateExclusionSummary": {
+        "allergy": 0,
+        "restriction": 0,
+        "prep_time": 54,
+        "pantry": 0
+      },
+      "selectionReasonsByRecipeId": {
+        "ph_form_038": [
+          "balanced_goal_fit"
+        ],
+        "ph_form_073": [
+          "balanced_goal_fit"
+        ],
+        "ph_form_027": [
+          "balanced_goal_fit"
+        ],
+        "ph_form_029": [
+          "balanced_goal_fit"
+        ],
+        "ph_674": [
+          "balanced_goal_fit"
+        ],
+        "ph_rnd_003": [
+          "balanced_goal_fit"
+        ],
+        "ph_80": [
+          "balanced_goal_fit"
+        ],
+        "ph_qk_065": [
+          "balanced_goal_fit"
+        ],
+        "ph_budget_010": [
+          "balanced_goal_fit"
+        ],
+        "ph_budget_072": [
+          "balanced_goal_fit"
+        ],
+        "ph_284": [
+          "balanced_goal_fit"
+        ]
+      },
+      "selectionReasonCounts": {
+        "balanced_goal_fit": 21
+      },
+      "fiberMinTarget": 20,
+      "sugarMaxTarget": 50,
+      "goalStrategy": [
+        "General Health keeps balanced default targets."
+      ],
+      "roughMealEstimatedWeeklyCost": 3473,
+      "estimatedWeeklyCostSource": "backend_aggregated_grocery",
+      "roughMealBudgetCapPhp": 6000,
+      "groceryBudgetAuthority": {
+        "authority": "backend_aggregated_grocery",
+        "estimatedTotalPhp": 1628,
+        "weeklyBudgetPhp": 4000,
+        "withinBudget": true,
+        "budgetDeltaPhp": 2372,
+        "plannerMealEstimatePhp": 3473,
+        "userBudgetPhp": 4000,
+        "solverBudgetEstimatePhp": 3473,
+        "finalGroceryEstimatePhp": 1628,
+        "displayedEstimateSource": "backend_aggregated_grocery",
+        "budgetAuthority": "backend_aggregated_grocery",
+        "budgetGapPhp": 2372
+      },
+      "userBudgetPhp": 4000,
+      "solverBudgetEstimatePhp": 3473,
+      "finalGroceryEstimatePhp": 1628,
+      "displayedEstimateSource": "backend_aggregated_grocery",
+      "budgetAuthority": "backend_aggregated_grocery",
+      "budgetGapPhp": 2372,
+      "solverStatus": "FEASIBLE",
+      "retryAttemptsUsed": 1,
+      "phaseTimingsMs": {
+        "stage1_shortlist": 240,
+        "stage1_preprocess": 232,
+        "stage1_price_estimation": 133,
+        "price_cost_estimation": 133,
+        "stage1_ml_score": 0,
+        "stage1_bucket_finalize": 8,
+        "stage1_pool_prepare": 0,
+        "stage1_feature_rows": 1,
+        "solver": 502,
+        "planner_total": 745
+      },
+      "solverBudget": {
+        "totalTimeLimitSeconds": 25.0,
+        "timeoutMs": 120000,
+        "retryAttempts": 2,
+        "slotCount": 21,
+        "effectivePoolCap": 76,
+        "budgetWeeklyPhp": 4000,
+        "roughMealBudgetCapPhp": 6000,
+        "finalBudgetAuthority": "backend_aggregated_grocery",
+        "budgetAuthority": "backend_aggregated_grocery",
+        "roughBudgetHardCapApplied": false
+      },
+      "solvePairDiagnostics": [
+        {
+          "tol": 0.3,
+          "maxPerWeek": 6,
+          "sameSlotConsecutiveRepeatBlocked": false,
+          "ingredientFamilyRepeatCaps": {
+            "fish": 8,
+            "chicken": 8,
+            "munggo": 8,
+            "egg": 8,
+            "tofu_soy": 8,
+            "shellfish": 8
+          },
+          "ingredientFamilyRepeatCapsEnforced": true,
+          "buildMs": 110,
+          "semanticFamilySoftLimit": 6,
+          "solveMs": 339,
+          "attemptsUsed": 1,
+          "status": "FEASIBLE",
+          "attempts": [
+            {
+              "retry": 0,
+              "attemptTimeSeconds": 8.25,
+              "solveMs": 339,
+              "status": "FEASIBLE",
+              "stopAfterFirstSolution": true
+            }
+          ],
+          "finalGroceryAttempts": [
+            {
+              "attempt": 1,
+              "estimatedTotalPhp": 1628,
+              "weeklyBudgetPhp": 4000,
+              "withinBudget": true,
+              "plannerMealEstimatePhp": 3473,
+              "budgetGapPhp": 2372
+            }
+          ],
+          "finalGroceryBudget": {
+            "attempt": 1,
+            "estimatedTotalPhp": 1628,
+            "weeklyBudgetPhp": 4000,
+            "withinBudget": true,
+            "plannerMealEstimatePhp": 3473,
+            "budgetGapPhp": 2372
+          }
+        }
+      ]
+    },
+    "requestId": "b187aeccc70040a792805f8aa251713b",
+    "planId": "b430e98c4b784e43a84dd1798e466ec3",
+    "groceryOutput": {
+      "authority": "backend_aggregated_grocery",
+      "budgetAuthority": "backend_aggregated_grocery",
+      "pricingAuthority": "backend_price_catalog",
+      "pricingCatalogVersion": "pcosina-ncr-retail-2026-09-08-v2",
+      "pricingReferenceDate": "2026-09-08",
+      "pricingReferenceLocation": "NCR",
+      "pricingBasis": "required_quantity_at_item_specific_retail_reference",
+      "pricingSourceCounts": {
+        "canonical_baseline": 5,
+        "canonical_wet_market": 21,
+        "category_average": 5,
+        "reviewed_market": 1,
+        "static": 1
+      },
+      "estimatedTotalPhp": 1628,
+      "finalGroceryEstimatePhp": 1628,
+      "weeklyBudgetPhp": 4000,
+      "userBudgetPhp": 4000,
+      "withinBudget": true,
+      "budgetDeltaPhp": 2372,
+      "budgetGapPhp": 2372,
+      "displayedEstimateSource": "backend_aggregated_grocery",
+      "itemCount": 33,
+      "items": [
+        {
+          "key": "ampalaya",
+          "name": "Ampalaya",
+          "quantity": "240 g",
+          "requiredQuantity": "240 g",
+          "purchaseQuantity": null,
+          "purchaseMode": "required_quantity_retail_equivalent",
+          "estimatedCostPhp": 46,
+          "unitPricePhp": 192.16,
+          "priceUnit": "kg",
+          "category": "Produce",
+          "source": "canonical_wet_market",
+          "sourceLabel": "DA-AMAS NCR weekly average retail price (2026-09-06)",
+          "confidence": "high",
+          "originalNames": [
+            "ampalaya thin"
+          ]
+        },
+        {
+          "key": "banana",
+          "name": "Banana",
+          "quantity": "1 kg",
+          "requiredQuantity": "1 kg",
+          "purchaseQuantity": null,
+          "purchaseMode": "required_quantity_retail_equivalent",
+          "estimatedCostPhp": 77,
+          "unitPricePhp": 77.18,
+          "priceUnit": "kg",
+          "category": "Produce",
+          "source": "canonical_wet_market",
+          "sourceLabel": "DA-AMAS NCR weekly average retail price (2026-09-06)",
+          "confidence": "medium",
+          "originalNames": [
+            "banana"
+          ]
+        },
+        {
+          "key": "beans",
+          "name": "Beans",
+          "quantity": "770 g",
+          "requiredQuantity": "770 g",
+          "purchaseQuantity": null,
+          "purchaseMode": "required_quantity_retail_equivalent",
+          "estimatedCostPhp": 53,
+          "unitPricePhp": 86.0,
+          "priceUnit": "kg",
+          "category": "Dry Goods",
+          "source": "category_average",
+          "sourceLabel": "Category average fallback",
+          "confidence": "low",
+          "originalNames": [
+            "red kidney beans boiled"
+          ]
+        },
+        {
+          "key": "beef",
+          "name": "Beef",
+          "quantity": "113.4 g",
+          "requiredQuantity": "113.4 g",
+          "purchaseQuantity": null,
+          "purchaseMode": "required_quantity_retail_equivalent",
+          "estimatedCostPhp": 50,
+          "unitPricePhp": 441.01,
+          "priceUnit": "kg",
+          "category": "Meat/Seafood",
+          "source": "canonical_wet_market",
+          "sourceLabel": "DA-AMAS NCR weekly average retail price (2026-09-06)",
+          "confidence": "medium",
+          "originalNames": [
+            "beef tenderloin"
+          ]
+        },
+        {
+          "key": "brown rice",
+          "name": "Brown Rice",
+          "quantity": "80 g",
+          "requiredQuantity": "80 g",
+          "purchaseQuantity": null,
+          "purchaseMode": "required_quantity_retail_equivalent",
+          "estimatedCostPhp": 5,
+          "unitPricePhp": 48.6,
+          "priceUnit": "kg",
+          "category": "Dry Goods",
+          "source": "canonical_wet_market",
+          "sourceLabel": "DA-AMAS NCR weekly average retail price (2026-09-06)",
+          "confidence": "high",
+          "originalNames": [
+            "brown rice"
+          ]
+        },
+        {
+          "key": "calamansi",
+          "name": "Calamansi",
+          "quantity": "17 g",
+          "requiredQuantity": "17 g",
+          "purchaseQuantity": null,
+          "purchaseMode": "required_quantity_retail_equivalent",
+          "estimatedCostPhp": 5,
+          "unitPricePhp": 110.61,
+          "priceUnit": "kg",
+          "category": "Produce",
+          "source": "canonical_wet_market",
+          "sourceLabel": "DA-AMAS NCR weekly average retail price (2026-09-06)",
+          "confidence": "high",
+          "originalNames": [
+            "calamansi juice"
+          ]
+        },
+        {
+          "key": "canola oil",
+          "name": "Canola Oil",
+          "quantity": "10 g",
+          "requiredQuantity": "10 g",
+          "purchaseQuantity": null,
+          "purchaseMode": "required_quantity_retail_equivalent",
+          "estimatedCostPhp": 100,
+          "unitPricePhp": 100.06,
+          "priceUnit": "l",
+          "category": "Spices & Condiments",
+          "source": "canonical_wet_market",
+          "sourceLabel": "DA-AMAS NCR weekly average retail price (2026-09-06)",
+          "confidence": "medium",
+          "originalNames": [
+            "canola oil"
+          ]
+        },
+        {
+          "key": "chicken",
+          "name": "Chicken",
+          "quantity": "381.4 g",
+          "requiredQuantity": "381.4 g",
+          "purchaseQuantity": null,
+          "purchaseMode": "required_quantity_retail_equivalent",
+          "estimatedCostPhp": 78,
+          "unitPricePhp": 204.74,
+          "priceUnit": "kg",
+          "category": "Meat/Seafood",
+          "source": "canonical_wet_market",
+          "sourceLabel": "DA-AMAS NCR weekly average retail price (2026-09-06)",
+          "confidence": "medium",
+          "originalNames": [
+            "chicken thighs wings adobo",
+            "chicken"
+          ]
+        },
+        {
+          "key": "chicken breast",
+          "name": "Chicken Breast",
+          "quantity": "520 g",
+          "requiredQuantity": "520 g",
+          "purchaseQuantity": null,
+          "purchaseMode": "required_quantity_retail_equivalent",
+          "estimatedCostPhp": 106,
+          "unitPricePhp": 204.74,
+          "priceUnit": "kg",
+          "category": "Meat/Seafood",
+          "source": "canonical_wet_market",
+          "sourceLabel": "DA-AMAS NCR weekly average retail price (2026-09-06)",
+          "confidence": "medium",
+          "originalNames": [
+            "chicken breast"
+          ]
+        },
+        {
+          "key": "cooking oil",
+          "name": "Cooking Oil",
+          "quantity": "197 g",
+          "requiredQuantity": "197 g",
+          "purchaseQuantity": null,
+          "purchaseMode": "required_quantity_retail_equivalent",
+          "estimatedCostPhp": 100,
+          "unitPricePhp": 100.06,
+          "priceUnit": "l",
+          "category": "Spices & Condiments",
+          "source": "canonical_wet_market",
+          "sourceLabel": "DA-AMAS NCR weekly average retail price (2026-09-06)",
+          "confidence": "medium",
+          "originalNames": [
+            "cooking oil"
+          ]
+        },
+        {
+          "key": "eggplant",
+          "name": "Eggplant",
+          "quantity": "240 g",
+          "requiredQuantity": "240 g",
+          "purchaseQuantity": null,
+          "purchaseMode": "required_quantity_retail_equivalent",
+          "estimatedCostPhp": 45,
+          "unitPricePhp": 186.32,
+          "priceUnit": "kg",
+          "category": "Produce",
+          "source": "canonical_wet_market",
+          "sourceLabel": "DA-AMAS NCR weekly average retail price (2026-09-06)",
+          "confidence": "high",
+          "originalNames": [
+            "eggplant"
+          ]
+        },
+        {
+          "key": "egg",
+          "name": "Eggs",
+          "quantity": "3 pcs",
+          "requiredQuantity": "160 g",
+          "purchaseQuantity": "3 pcs",
+          "purchaseMode": "count_purchase",
+          "estimatedCostPhp": 24,
+          "unitPricePhp": 8.09,
+          "priceUnit": "piece",
+          "category": "Eggs & Dairy",
+          "source": "canonical_wet_market",
+          "sourceLabel": "DA-AMAS NCR weekly average retail price (2026-09-06)",
+          "confidence": "high",
+          "originalNames": [
+            "eggs",
+            "egg"
+          ]
+        },
+        {
+          "key": "fish",
+          "name": "Fish",
+          "quantity": "750 g",
+          "requiredQuantity": "750 g",
+          "purchaseQuantity": null,
+          "purchaseMode": "required_quantity_retail_equivalent",
+          "estimatedCostPhp": 165,
+          "unitPricePhp": 220.0,
+          "priceUnit": "kg",
+          "category": "Meat/Seafood",
+          "source": "canonical_baseline",
+          "sourceLabel": "Canonical baseline (Philippines, undated)",
+          "confidence": "medium",
+          "originalNames": [
+            "milkfish",
+            "sardines"
+          ]
+        },
+        {
+          "key": "garbanzos",
+          "name": "Garbanzos",
+          "quantity": "180 g",
+          "requiredQuantity": "180 g",
+          "purchaseQuantity": null,
+          "purchaseMode": "required_quantity_retail_equivalent",
+          "estimatedCostPhp": 67,
+          "unitPricePhp": 50.0,
+          "priceUnit": "piece",
+          "category": "Others",
+          "source": "category_average",
+          "sourceLabel": "Category average fallback",
+          "confidence": "low",
+          "originalNames": [
+            "garbanzos"
+          ]
+        },
+        {
+          "key": "garlic",
+          "name": "Garlic",
+          "quantity": "48.8 g",
+          "requiredQuantity": "48.8 g",
+          "purchaseQuantity": null,
+          "purchaseMode": "required_quantity_retail_equivalent",
+          "estimatedCostPhp": 7,
+          "unitPricePhp": 150.77,
+          "priceUnit": "kg",
+          "category": "Produce",
+          "source": "canonical_wet_market",
+          "sourceLabel": "DA-AMAS NCR weekly average retail price (2026-09-06)",
+          "confidence": "medium",
+          "originalNames": [
+            "garlic"
+          ]
+        },
+        {
+          "key": "honey",
+          "name": "Honey",
+          "quantity": "5 g",
+          "requiredQuantity": "5 g",
+          "purchaseQuantity": null,
+          "purchaseMode": "required_quantity_retail_equivalent",
+          "estimatedCostPhp": 5,
+          "unitPricePhp": 60.0,
+          "priceUnit": "piece",
+          "category": "Spices & Condiments",
+          "source": "category_average",
+          "sourceLabel": "Category average fallback",
+          "confidence": "low",
+          "originalNames": [
+            "honey"
+          ]
+        },
+        {
+          "key": "malunggay",
+          "name": "Malunggay Leaves",
+          "quantity": "345 g",
+          "requiredQuantity": "345 g",
+          "purchaseQuantity": null,
+          "purchaseMode": "required_quantity_retail_equivalent",
+          "estimatedCostPhp": 16,
+          "unitPricePhp": 60.0,
+          "priceUnit": "kg",
+          "category": "Produce",
+          "source": "static",
+          "sourceLabel": "Static PCOSina baseline",
+          "confidence": "medium",
+          "originalNames": [
+            "malunggay"
+          ]
+        },
+        {
+          "key": "monggo",
+          "name": "Monggo",
+          "quantity": "250 g",
+          "requiredQuantity": "250 g",
+          "purchaseQuantity": null,
+          "purchaseMode": "required_quantity_retail_equivalent",
+          "estimatedCostPhp": 39,
+          "unitPricePhp": 154.0,
+          "priceUnit": "kg",
+          "category": "Others",
+          "source": "reviewed_market",
+          "sourceLabel": "Reviewed market price (2026-05-18 to 2026-05-23)",
+          "confidence": "high",
+          "originalNames": [
+            "cooked munggo"
+          ]
+        },
+        {
+          "key": "mushroom",
+          "name": "Mushroom",
+          "quantity": "90 g",
+          "requiredQuantity": "90 g",
+          "purchaseQuantity": null,
+          "purchaseMode": "required_quantity_retail_equivalent",
+          "estimatedCostPhp": 34,
+          "unitPricePhp": 50.0,
+          "priceUnit": "piece",
+          "category": "Others",
+          "source": "category_average",
+          "sourceLabel": "Category average fallback",
+          "confidence": "low",
+          "originalNames": [
+            "mushroom"
+          ]
+        },
+        {
+          "key": "okra",
+          "name": "Okra",
+          "quantity": "910 g",
+          "requiredQuantity": "910 g",
+          "purchaseQuantity": null,
+          "purchaseMode": "required_quantity_retail_equivalent",
+          "estimatedCostPhp": 64,
+          "unitPricePhp": 70.0,
+          "priceUnit": "kg",
+          "category": "Produce",
+          "source": "canonical_baseline",
+          "sourceLabel": "Canonical baseline (Philippines, undated)",
+          "confidence": "medium",
+          "originalNames": [
+            "okra"
+          ]
+        },
+        {
+          "key": "onion",
+          "name": "Onion",
+          "quantity": "335.3 g",
+          "requiredQuantity": "335.3 g",
+          "purchaseQuantity": null,
+          "purchaseMode": "required_quantity_retail_equivalent",
+          "estimatedCostPhp": 39,
+          "unitPricePhp": 115.58,
+          "priceUnit": "kg",
+          "category": "Produce",
+          "source": "canonical_wet_market",
+          "sourceLabel": "DA-AMAS NCR weekly average retail price (2026-09-06)",
+          "confidence": "medium",
+          "originalNames": [
+            "onion",
+            "white onion rings"
+          ]
+        },
+        {
+          "key": "papaya",
+          "name": "Papaya",
+          "quantity": "80 g",
+          "requiredQuantity": "80 g",
+          "purchaseQuantity": null,
+          "purchaseMode": "required_quantity_retail_equivalent",
+          "estimatedCostPhp": 6,
+          "unitPricePhp": 78.49,
+          "priceUnit": "kg",
+          "category": "Produce",
+          "source": "canonical_wet_market",
+          "sourceLabel": "DA-AMAS NCR weekly average retail price (2026-09-06)",
+          "confidence": "high",
+          "originalNames": [
+            "papaya"
+          ]
+        },
+        {
+          "key": "pechay",
+          "name": "Pechay",
+          "quantity": "120 g",
+          "requiredQuantity": "120 g",
+          "purchaseQuantity": null,
+          "purchaseMode": "required_quantity_retail_equivalent",
+          "estimatedCostPhp": 24,
+          "unitPricePhp": 202.65,
+          "priceUnit": "kg",
+          "category": "Produce",
+          "source": "canonical_wet_market",
+          "sourceLabel": "DA-AMAS NCR weekly average retail price (2026-09-06)",
+          "confidence": "high",
+          "originalNames": [
+            "pechay"
+          ]
+        },
+        {
+          "key": "pineapple",
+          "name": "Pineapple",
+          "quantity": "840 g",
+          "requiredQuantity": "840 g",
+          "purchaseQuantity": null,
+          "purchaseMode": "required_quantity_retail_equivalent",
+          "estimatedCostPhp": 55,
+          "unitPricePhp": 87.0,
+          "priceUnit": "kg",
+          "category": "Produce",
+          "source": "category_average",
+          "sourceLabel": "Category average fallback",
+          "confidence": "low",
+          "originalNames": [
+            "pineapple"
+          ]
+        },
+        {
+          "key": "soy sauce",
+          "name": "Soy Sauce",
+          "quantity": "37.3 g",
+          "requiredQuantity": "37.3 g",
+          "purchaseQuantity": null,
+          "purchaseMode": "required_quantity_retail_equivalent",
+          "estimatedCostPhp": 30,
+          "unitPricePhp": 40.0,
+          "priceUnit": "piece",
+          "category": "Spices & Condiments",
+          "source": "canonical_baseline",
+          "sourceLabel": "Canonical baseline (Philippines, undated)",
+          "confidence": "medium",
+          "originalNames": [
+            "soy sauce"
+          ]
+        },
+        {
+          "key": "squash",
+          "name": "Squash",
+          "quantity": "420 g",
+          "requiredQuantity": "420 g",
+          "purchaseQuantity": null,
+          "purchaseMode": "required_quantity_retail_equivalent",
+          "estimatedCostPhp": 28,
+          "unitPricePhp": 66.87,
+          "priceUnit": "kg",
+          "category": "Produce",
+          "source": "canonical_wet_market",
+          "sourceLabel": "DA-AMAS NCR weekly average retail price (2026-09-06)",
+          "confidence": "high",
+          "originalNames": [
+            "squash"
+          ]
+        },
+        {
+          "key": "squid",
+          "name": "Squid",
+          "quantity": "160 g",
+          "requiredQuantity": "160 g",
+          "purchaseQuantity": null,
+          "purchaseMode": "required_quantity_retail_equivalent",
+          "estimatedCostPhp": 75,
+          "unitPricePhp": 468.41,
+          "priceUnit": "kg",
+          "category": "Meat/Seafood",
+          "source": "canonical_wet_market",
+          "sourceLabel": "DA-AMAS NCR weekly average retail price (2026-09-06)",
+          "confidence": "high",
+          "originalNames": [
+            "squid"
+          ]
+        },
+        {
+          "key": "string beans",
+          "name": "String Beans",
+          "quantity": "600 g",
+          "requiredQuantity": "600 g",
+          "purchaseQuantity": null,
+          "purchaseMode": "required_quantity_retail_equivalent",
+          "estimatedCostPhp": 111,
+          "unitPricePhp": 185.41,
+          "priceUnit": "kg",
+          "category": "Produce",
+          "source": "canonical_wet_market",
+          "sourceLabel": "DA-AMAS NCR weekly average retail price (2026-09-06)",
+          "confidence": "high",
+          "originalNames": [
+            "sitaw"
+          ]
+        },
+        {
+          "key": "sugar",
+          "name": "Sugar",
+          "quantity": "3 g",
+          "requiredQuantity": "3 g",
+          "purchaseQuantity": null,
+          "purchaseMode": "required_quantity_retail_equivalent",
+          "estimatedCostPhp": 5,
+          "unitPricePhp": 81.46,
+          "priceUnit": "kg",
+          "category": "Dry Goods",
+          "source": "canonical_wet_market",
+          "sourceLabel": "DA-AMAS NCR weekly average retail price (2026-09-06)",
+          "confidence": "high",
+          "originalNames": [
+            "brown sugar"
+          ]
+        },
+        {
+          "key": "tomato",
+          "name": "Tomato",
+          "quantity": "1.04 kg",
+          "requiredQuantity": "1.04 kg",
+          "purchaseQuantity": null,
+          "purchaseMode": "required_quantity_retail_equivalent",
+          "estimatedCostPhp": 113,
+          "unitPricePhp": 108.5,
+          "priceUnit": "kg",
+          "category": "Produce",
+          "source": "canonical_wet_market",
+          "sourceLabel": "DA-AMAS NCR weekly average retail price (2026-09-06)",
+          "confidence": "high",
+          "originalNames": [
+            "tomato"
+          ]
+        },
+        {
+          "key": "vinegar",
+          "name": "Vinegar",
+          "quantity": "34 g",
+          "requiredQuantity": "34 g",
+          "purchaseQuantity": null,
+          "purchaseMode": "required_quantity_retail_equivalent",
+          "estimatedCostPhp": 27,
+          "unitPricePhp": 40.0,
+          "priceUnit": "piece",
+          "category": "Spices & Condiments",
+          "source": "canonical_baseline",
+          "sourceLabel": "Canonical baseline (Philippines, undated)",
+          "confidence": "medium",
+          "originalNames": [
+            "white vinegar",
+            "red wine vinegar"
+          ]
+        },
+        {
+          "key": "water",
+          "name": "Water",
+          "quantity": "5.04 L",
+          "requiredQuantity": "5.04 L",
+          "purchaseQuantity": null,
+          "purchaseMode": "household_not_purchased",
+          "estimatedCostPhp": 0,
+          "unitPricePhp": 0.0,
+          "priceUnit": "l",
+          "category": "Beverages",
+          "source": "canonical_baseline",
+          "sourceLabel": "Household tap water baseline",
+          "confidence": "high",
+          "originalNames": [
+            "water"
+          ]
+        },
+        {
+          "key": "white rice",
+          "name": "White Rice",
+          "quantity": "600 g",
+          "requiredQuantity": "600 g",
+          "purchaseQuantity": null,
+          "purchaseMode": "required_quantity_retail_equivalent",
+          "estimatedCostPhp": 29,
+          "unitPricePhp": 48.6,
+          "priceUnit": "kg",
+          "category": "Dry Goods",
+          "source": "canonical_wet_market",
+          "sourceLabel": "DA-AMAS NCR weekly average retail price (2026-09-06)",
+          "confidence": "high",
+          "originalNames": [
+            "cooked white rice"
+          ]
+        }
+      ],
+      "selectedMealCount": 21,
+      "solverBudgetEstimatePhp": 3473,
+      "plannerMealEstimatePhp": 3473,
+      "roughMealBudgetCapPhp": 6000
+    },
+    "pantryUsageSummary": null,
+    "nutritionSummary": null,
+    "solverMetadata": {
+      "solverName": "OR-Tools CP-SAT",
+      "authorityStage": "stage2",
+      "authoritative": true,
+      "runtimeMs": 801
+    },
+    "policyVersion": "policy-v1:4d41fe6a1a594e9da4a80519176780f7",
+    "diagnosticsSummary": {
+      "reasonCodes": [],
+      "summary": "success",
+      "pricingDiagnostics": {
+        "marketMultiplierDbCalls": 1,
+        "marketMultiplierCacheHits": 1872,
+        "marketMultiplierCacheMisses": 7,
+        "ingredientPriceCacheHits": 1680,
+        "ingredientPriceCacheMisses": 549,
+        "priceCostEstimationMs": 133,
+        "recipeCostEstimateCount": 240,
+        "ingredientPriceEstimateCount": 2229,
+        "recipeCostEstimates": 240,
+        "ingredientCostEstimates": 2229,
+        "distinctMarketMultiplierKeys": 7,
+        "distinctIngredientPriceKeys": 549,
+        "canonicalPriceRefDbCalls": 1,
+        "canonicalPriceRefHits": 376,
+        "canonicalPriceRefMisses": 156
+      },
+      "phaseTimingsMs": {
+        "stage1_shortlist": 240,
+        "stage1_preprocess": 232,
+        "stage1_price_estimation": 133,
+        "price_cost_estimation": 133,
+        "stage1_ml_score": 0,
+        "stage1_bucket_finalize": 8,
+        "stage1_pool_prepare": 0,
+        "stage1_feature_rows": 1,
+        "solver": 502,
+        "planner_total": 745
+      },
+      "budgetDiagnostics": {
+        "userBudgetPhp": 4000,
+        "solverBudgetEstimatePhp": 3473,
+        "finalGroceryEstimatePhp": 1628,
+        "displayedEstimateSource": "backend_aggregated_grocery",
+        "budgetAuthority": "backend_aggregated_grocery",
+        "budgetGapPhp": 2372
+      },
+      "userBudgetPhp": 4000,
+      "solverBudgetEstimatePhp": 3473,
+      "finalGroceryEstimatePhp": 1628,
+      "displayedEstimateSource": "backend_aggregated_grocery",
+      "budgetAuthority": "backend_aggregated_grocery",
+      "budgetGapPhp": 2372,
+      "groceryBudgetAuthority": {
+        "authority": "backend_aggregated_grocery",
+        "estimatedTotalPhp": 1628,
+        "weeklyBudgetPhp": 4000,
+        "withinBudget": true,
+        "budgetDeltaPhp": 2372,
+        "plannerMealEstimatePhp": 3473,
+        "userBudgetPhp": 4000,
+        "solverBudgetEstimatePhp": 3473,
+        "finalGroceryEstimatePhp": 1628,
+        "displayedEstimateSource": "backend_aggregated_grocery",
+        "budgetAuthority": "backend_aggregated_grocery",
+        "budgetGapPhp": 2372
+      }
+    },
+    "machineReasonCodes": [],
+    "humanGuidance": [],
+    "suggestedRelaxations": [],
+    "diagnosticsReference": null,
+    "timestamps": {
+      "requestedAtMs": 1796472098965,
+      "completedAtMs": 1796472099766
+    }
+  }
+}

@@ -20,7 +20,7 @@ import {
 import {
   getToken as getAppCheckToken,
   initializeAppCheck,
-  ReCaptchaV3Provider,
+  ReCaptchaEnterpriseProvider,
   type AppCheck
 } from "firebase/app-check";
 
@@ -82,7 +82,7 @@ async function resolveDemoFirebaseHeaders(): Promise<Record<string, string>> {
       const name = "pcosina-portfolio-demo";
       const app = getApps().find((candidate) => candidate.name === name) || initializeApp(firebaseOptions(), name);
       const appCheck = initializeAppCheck(app, {
-        provider: new ReCaptchaV3Provider(import.meta.env.VITE_FIREBASE_APP_CHECK_SITE_KEY!),
+        provider: new ReCaptchaEnterpriseProvider(import.meta.env.VITE_FIREBASE_APP_CHECK_SITE_KEY!),
         isTokenAutoRefreshEnabled: true
       });
       const auth = initializeAuth(app, { persistence: inMemoryPersistence });
@@ -130,7 +130,7 @@ export function getFirebaseServices(): FirebaseServices | null {
   if (siteKey && typeof window !== "undefined") {
     try {
       appCheck = initializeAppCheck(app, {
-        provider: new ReCaptchaV3Provider(siteKey),
+        provider: new ReCaptchaEnterpriseProvider(siteKey),
         isTokenAutoRefreshEnabled: true
       });
     } catch {

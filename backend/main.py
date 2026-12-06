@@ -816,7 +816,31 @@ def init_firebase():
 
     firebase_admin.initialize_app(cred)
 
-def require_firebase_auth(authorization: str = Header(None)):
+def _is_anonymous_firebase_user(decoded: Dict[str, Any] | None) -> bool:
+    if not isinstance(decoded, dict):
+        return False
+    firebase_claims = decoded.get("firebase")
+    if not isinstance(firebase_claims, dict):
+        return False
+    return str(firebase_claims.get("sign_in_provider") or "").strip().lower() == "anonymous"
+
+
+def _verify_app_check_token_header(x_firebase_appcheck: str | None):
+    token = x_firebase_appcheck.strip() if isinstance(x_firebase_appcheck, str) else ""
+    if not token:
+        raise HTTPException(status_code=401, detail="Missing Firebase App Check token")
+    if not firebase_admin._apps:
+        raise HTTPException(status_code=503, detail="App Check unavailable")
+    try:
+        return app_check.verify_token(token)
+    except Exception:
+        raise HTTPException(status_code=401, detail="Invalid Firebase App Check token")
+
+
+def require_firebase_auth(
+    authorization: str = Header(None),
+    x_firebase_appcheck: str | None = Header(default=None, alias=APP_CHECK_HEADER_NAME),
+):
     # Local dev: If no firebase app is initialized, bypass auth
     if not firebase_admin._apps:
         if IS_PRODUCTION:
@@ -833,9 +857,12 @@ def require_firebase_auth(authorization: str = Header(None)):
     token = authorization.split(" ", 1)[1].strip()
     try:
         decoded = auth.verify_id_token(token, check_revoked=True)
-        return decoded
     except Exception:
         raise HTTPException(status_code=401, detail="Invalid or expired token")
+
+    if _is_anonymous_firebase_user(decoded) and not _app_check_enforced():
+        _verify_app_check_token_header(x_firebase_appcheck)
+    return decoded
 
 
 def require_app_check(x_firebase_appcheck: str | None = Header(default=None, alias=APP_CHECK_HEADER_NAME)):
@@ -843,16 +870,7 @@ def require_app_check(x_firebase_appcheck: str | None = Header(default=None, ali
     _log_app_check_mode(enforced)
     if not enforced:
         return None
-
-    token = str(x_firebase_appcheck or "").strip()
-    if not token:
-        raise HTTPException(status_code=401, detail="Missing Firebase App Check token")
-    if not firebase_admin._apps:
-        raise HTTPException(status_code=503, detail="App Check unavailable")
-    try:
-        return app_check.verify_token(token)
-    except Exception:
-        raise HTTPException(status_code=401, detail="Invalid Firebase App Check token")
+    return _verify_app_check_token_header(x_firebase_appcheck)
 
 
 def _verify_firebase_id_token(token: str) -> Dict[str, Any]:

@@ -119,3 +119,135 @@ def test_mobile_operator_access_requires_app_check_when_enforced(monkeypatch):
         assert invalid.status_code == 401
     finally:
         main.app.dependency_overrides = {}
+
+
+def test_anonymous_firebase_user_requires_app_check_even_when_global_enforcement_disabled(monkeypatch):
+    monkeypatch.setenv("PCOSINA_ENFORCE_APP_CHECK", "false")
+    monkeypatch.delenv("FIREBASE_AUTH_DISABLED", raising=False)
+    monkeypatch.setattr(main.firebase_admin, "_apps", [object()])
+    monkeypatch.setattr(
+        main.auth,
+        "verify_id_token",
+        lambda token, check_revoked=True: {
+            "uid": "anon-user-1",
+            "firebase": {"sign_in_provider": "anonymous"},
+        },
+    )
+
+    def fake_verify_app_check(token: str):
+        if token != "valid-anon-app-check":
+            raise ValueError("bad app check token")
+        return {"app_id": "pcosina-web-demo"}
+
+    monkeypatch.setattr(main.app_check, "verify_token", fake_verify_app_check)
+
+    try:
+        main.require_firebase_auth(authorization="Bearer anon-id-token", x_firebase_appcheck=None)
+        assert False, "Expected HTTPException for missing App Check token"
+    except Exception as exc:
+        assert getattr(exc, "status_code", None) == 401
+        assert "Missing Firebase App Check token" in str(getattr(exc, "detail", ""))
+
+    try:
+        main.require_firebase_auth(authorization="Bearer anon-id-token", x_firebase_appcheck="bad-token")
+        assert False, "Expected HTTPException for invalid App Check token"
+    except Exception as exc:
+        assert getattr(exc, "status_code", None) == 401
+        assert "Invalid Firebase App Check token" in str(getattr(exc, "detail", ""))
+
+    decoded = main.require_firebase_auth(
+        authorization="Bearer anon-id-token",
+        x_firebase_appcheck="valid-anon-app-check",
+    )
+    assert decoded["uid"] == "anon-user-1"
+
+
+def test_non_anonymous_firebase_user_skips_app_check_when_global_enforcement_disabled(monkeypatch):
+    monkeypatch.setenv("PCOSINA_ENFORCE_APP_CHECK", "false")
+    monkeypatch.delenv("FIREBASE_AUTH_DISABLED", raising=False)
+    monkeypatch.setattr(main.firebase_admin, "_apps", [object()])
+    monkeypatch.setattr(
+        main.auth,
+        "verify_id_token",
+        lambda token, check_revoked=True: {
+            "uid": "tester-1",
+            "firebase": {"sign_in_provider": "google.com"},
+        },
+    )
+
+    def fail_verify(_token: str):
+        raise AssertionError("App Check verifier should not run for non-anonymous staging tester")
+
+    monkeypatch.setattr(main.app_check, "verify_token", fail_verify)
+
+    decoded = main.require_firebase_auth(authorization="Bearer tester-id-token", x_firebase_appcheck=None)
+    assert decoded["uid"] == "tester-1"
+
+
+def test_generate_plan_enforces_app_check_for_anonymous_but_not_named_staging_users(monkeypatch):
+    monkeypatch.setenv("PCOSINA_ENFORCE_APP_CHECK", "false")
+    monkeypatch.delenv("FIREBASE_AUTH_DISABLED", raising=False)
+    monkeypatch.setattr(main.firebase_admin, "_apps", [object()])
+
+    def fake_verify_id_token(token: str, check_revoked: bool = True):
+        if token == "anon-token":
+            return {"uid": "anon-1", "firebase": {"sign_in_provider": "anonymous"}}
+        return {"uid": "tester-1", "firebase": {"sign_in_provider": "password"}}
+
+    monkeypatch.setattr(main.auth, "verify_id_token", fake_verify_id_token)
+    monkeypatch.setattr(
+        main.app_check,
+        "verify_token",
+        lambda token: {"app_id": "pcosina-web"} if token == "good-appcheck" else (_ for _ in ()).throw(ValueError("bad")),
+    )
+    monkeypatch.setattr(main, "solve_meal_plan", lambda _request, _recipes, weight_set=None, policy=None: (None, "Infeasible", None))
+    monkeypatch.setattr(main.database, "get_all_recipes", lambda: [])
+    monkeypatch.setattr(main, "_load_runtime_policy", lambda force_refresh=False: ({}, "policy-v1:test"))
+
+    main.app.dependency_overrides[main.require_schema_version] = lambda: None
+    payload = {
+        "profile": {
+            "displayName": "Test",
+            "age": 25,
+            "heightCm": 160,
+            "weightKg": 60,
+            "activityLevel": "Lightly Active",
+            "goal": "General Health",
+            "dietaryRestrictions": [],
+            "allergies": [],
+            "pantryItems": [],
+        },
+        "days": 7,
+        "mealsPerDay": 3,
+    }
+
+    try:
+        with TestClient(main.app) as client:
+            anon_missing = client.post(
+                "/generate-plan",
+                json=payload,
+                headers={"Authorization": "Bearer anon-token"},
+            )
+            anon_invalid = client.post(
+                "/generate-plan",
+                json=payload,
+                headers={"Authorization": "Bearer anon-token", "X-Firebase-AppCheck": "bad"},
+            )
+            anon_allowed = client.post(
+                "/generate-plan",
+                json=payload,
+                headers={"Authorization": "Bearer anon-token", "X-Firebase-AppCheck": "good-appcheck"},
+            )
+            tester_allowed = client.post(
+                "/generate-plan",
+                json=payload,
+                headers={"Authorization": "Bearer tester-token"},
+            )
+        assert anon_missing.status_code == 401
+        assert "app check" in anon_missing.json()["detail"].lower()
+        assert anon_invalid.status_code == 401
+        assert "app check" in anon_invalid.json()["detail"].lower()
+        assert anon_allowed.status_code == 200
+        assert tester_allowed.status_code == 200
+    finally:
+        main.app.dependency_overrides = {}

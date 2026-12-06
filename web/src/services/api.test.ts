@@ -45,7 +45,7 @@ vi.mock("firebase/auth", () => ({
 vi.mock("firebase/firestore", () => ({ getFirestore: vi.fn(() => ({})) }));
 vi.mock("firebase/app-check", () => ({
   initializeAppCheck: vi.fn((app) => ({ app })),
-  ReCaptchaV3Provider: vi.fn(),
+  ReCaptchaEnterpriseProvider: vi.fn(),
   getToken: firebase.appCheckToken
 }));
 

@@ -311,6 +311,29 @@ class DayPlan(BaseModel):
     totalCalories: int
 
 
+class SwapPlanRequest(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    profile: UserProfile
+    currentDays: Annotated[List[DayPlan], Field(min_length=7, max_length=7)]
+    dayIndex: int = Field(ge=0, le=6)
+    mealIndex: int = Field(ge=0, le=2)
+    replacementRecipeId: str = Field(min_length=1, max_length=200)
+    startDate: Optional[IsoDateText] = None
+
+    @model_validator(mode="after")
+    def validate_meal_slots(self):
+        expected = ["Breakfast", "Lunch", "Dinner"]
+        for day in self.currentDays:
+            if len(day.meals) != 3 or [meal.mealLabel for meal in day.meals] != expected:
+                raise ValueError("A weekly plan must contain Breakfast, Lunch, and Dinner for each day.")
+            if any(not meal.recipeId.strip() or len(meal.recipeId) > 200 for meal in day.meals):
+                raise ValueError("A weekly plan contains an invalid recipe ID.")
+        if not self.replacementRecipeId.strip():
+            raise ValueError("Choose a replacement recipe.")
+        return self
+
+
 class GeneratePlanResponse(BaseModel):
     weekLabel: str
     days: List[DayPlan]

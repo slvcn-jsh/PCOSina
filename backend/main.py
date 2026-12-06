@@ -78,6 +78,7 @@ from domain.models import (
     GeneratePlanRequest,
     GeneratePlanResponse,
     SwapOptionsRequest,
+    SwapPlanRequest,
     FeedbackRequest,
     PersonalPriceOverride,
     PersonalPriceOverrideRequest,
@@ -6030,6 +6031,68 @@ def recipe_swap_options(
         ]
     except Exception as e:
         raise HTTPException(status_code=500, detail=f"Swap options failed: {e}")
+
+
+@app.post("/recipes/swap-plan", response_model=GeneratePlanResponse)
+def recipe_swap_plan(
+    payload: SwapPlanRequest,
+    user: Any = Depends(require_firebase_auth),
+    __: Any = Depends(require_app_check),
+    _: Any = Depends(require_schema_version),
+):
+    """Re-solve the exact requested week; a swap cannot bypass planning rules."""
+    started_ms = int(time.time() * 1000)
+    request_id = uuid.uuid4().hex
+    policy_payload, policy_version = _load_runtime_policy()
+    if _is_circuit_open(policy_payload):
+        raise HTTPException(status_code=503, detail="Planner temporarily unavailable. Retry later.")
+    if (
+        int(_policy_value(policy_payload, "planning.planning_horizon_days", 7)) != 7
+        or int(_policy_value(policy_payload, "planning.meals_per_day", 3)) != 3
+    ):
+        raise HTTPException(status_code=400, detail="Meal replacement requires a seven-day, three-meal plan.")
+    request = GeneratePlanRequest(profile=payload.profile, days=7, mealsPerDay=3, startDate=payload.startDate)
+    fixed = {
+        day_index * 3 + meal_index: str(meal.recipeId).strip()
+        for day_index, day in enumerate(payload.currentDays)
+        for meal_index, meal in enumerate(day.meals)
+    }
+    fixed[payload.dayIndex * 3 + payload.mealIndex] = payload.replacementRecipeId.strip()
+    telemetry: Dict[str, Any] = {}
+    uid = str((user or {}).get("uid") or "anonymous")
+    try:
+        result, message, explanation = solve_meal_plan(
+            request, database.get_all_recipes(), policy=policy_payload,
+            telemetry_out=telemetry, owner_uid=uid, fixed_recipe_ids_by_slot=fixed,
+        )
+    except Exception:
+        _inc_plan_job_diag("swap_exception_total")
+        raise HTTPException(status_code=500, detail="The meal could not be replaced. Your saved plan has not changed.")
+    completed_ms = int(time.time() * 1000)
+    if not result:
+        return _build_no_safe_plan_response(
+            request=request, request_id=request_id, message=message,
+            policy_version=policy_version, started_ms=started_ms,
+            completed_ms=completed_ms, telemetry=telemetry,
+        )
+    # Defense in depth: even an injected/legacy solver cannot silently return
+    # unrelated meals. Do not retry without the fixed-assignment argument.
+    actual = [meal.recipeId for day in result for meal in day.meals]
+    valid_shape = len(result) == 7 and all(
+        [meal.mealLabel for meal in day.meals] == ["Breakfast", "Lunch", "Dinner"]
+        for day in result
+    )
+    if not valid_shape or len(actual) != 21 or any(actual[slot] != recipe_id for slot, recipe_id in fixed.items()):
+        raise HTTPException(status_code=500, detail="The replacement could not be validated. Your saved plan has not changed.")
+    _inc_plan_job_diag("swap_success_total")
+    return GeneratePlanResponse(
+        weekLabel="PCOSINA 7-Day Plan", days=result, status="success", message=message,
+        explanation=explanation, requestId=request_id, planId=uuid.uuid4().hex,
+        groceryOutput=telemetry.get("grocery_output"), policyVersion=policy_version,
+        solverMetadata={"solverName": "OR-Tools CP-SAT", "authorityStage": "stage2", "authoritative": True,
+                        "runtimeMs": max(0, completed_ms - started_ms), "fixedAssignmentsValidated": True},
+        timestamps={"requestedAtMs": started_ms, "completedAtMs": completed_ms},
+    )
 
 @app.get("/health")
 def health(): return {"status": "alive"}

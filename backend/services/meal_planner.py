@@ -3246,6 +3246,7 @@ def solve_meal_plan(
     telemetry_out: Optional[Dict[str, Any]] = None,
     ml_feature_context: Optional[Dict[str, Any]] = None,
     owner_uid: Optional[str] = None,
+    fixed_recipe_ids_by_slot: Optional[Dict[int, str]] = None,
 ):
     profile = request.profile
     if _stage1_ml_scoring_enabled(policy):
@@ -3297,6 +3298,24 @@ def solve_meal_plan(
     if len(slot_labels) != configured_meals_per_day:
         return None, "Configured meals_per_day exceeds supported label mapping.", None
     slot_count = num_days * len(slot_labels)
+    # Used for a user-requested single-meal replacement. Fixed choices pass
+    # through the same stage-1 filters and every existing optimization constraint.
+    # They must never be dropped by pruning, retries, or a future fallback.
+    fixed_slots: Dict[int, str] = {}
+    if fixed_recipe_ids_by_slot is not None:
+        if not isinstance(fixed_recipe_ids_by_slot, dict):
+            return None, "Fixed meal assignments are invalid.", None
+        for slot, recipe_id in fixed_recipe_ids_by_slot.items():
+            if (
+                type(slot) is not int
+                or slot < 0
+                or slot >= slot_count
+                or not isinstance(recipe_id, str)
+                or not recipe_id.strip()
+                or len(recipe_id) > 200
+            ):
+                return None, "Fixed meal assignments are invalid.", None
+            fixed_slots[slot] = recipe_id.strip()
     total_time_limit = float(
         _policy_get_legacy_aware(
             policy,
@@ -3451,6 +3470,10 @@ def solve_meal_plan(
         telemetry_out["stage1_diag"] = dict(stage1_diag)
         telemetry_out["pricing_diagnostics"] = pricing_diagnostics
     candidates = list({r["id"]: r for r in (buckets["Breakfast"] + buckets["Lunch"] + buckets["Dinner"] + buckets["Universal"])}.values())
+    safe_candidates_by_id = {str(recipe.get("id") or ""): recipe for recipe in candidates}
+    if any(recipe_id not in safe_candidates_by_id for recipe_id in fixed_slots.values()):
+        return None, "A selected meal is not available for the current profile.", None
+    protected_recipes = [safe_candidates_by_id[recipe_id] for recipe_id in dict.fromkeys(fixed_slots.values())]
     if telemetry_out is not None:
         telemetry_out["candidate_count_pre"] = len(candidates)
     if time.time() >= deadline_at:
@@ -3539,6 +3562,10 @@ def solve_meal_plan(
                 else None
             ),
         )
+    # Only preserve recipes that already survived the current profile's filters.
+    # A rank/pool cap must not silently replace a requested fixed meal.
+    pooled_ids = {str(recipe.get("id") or "") for recipe in pool}
+    pool.extend(recipe for recipe in protected_recipes if str(recipe.get("id") or "") not in pooled_ids)
     if stage1_diag is not None:
         candidate_protein_group_counts = Counter(
             group
@@ -3568,6 +3595,12 @@ def solve_meal_plan(
             if label in (r.get("_allowed_meals") or MEAL_LABELS)
         )
         meal_to_allowed[label] = allowed
+    fixed_indices = {
+        slot: next(index for index, recipe in enumerate(pool) if str(recipe.get("id") or "") == recipe_id)
+        for slot, recipe_id in fixed_slots.items()
+    }
+    if any(index not in meal_to_allowed.get(slot_labels[slot % configured_meals_per_day], set()) for slot, index in fixed_indices.items()):
+        return None, "A selected meal does not match its meal slot.", None
     if debug_solver:
         debug_summary["allowed_sizes"] = {k: len(v) for k, v in meal_to_allowed.items()}
     semantic_family_indices = _ingredient_variety_family_indices(pool)
@@ -3787,6 +3820,8 @@ def solve_meal_plan(
                         model.Add(x[s, i] == 0)
                         if (i & 31) == 0:
                             _check_planner_budget(deadline_at, "solver_model_allowed", telemetry_out=telemetry_out)
+            for slot, recipe_index in fixed_indices.items():
+                model.Add(x[slot, recipe_index] == 1)
             # Greedy warm-start (hint): prefer unused recipes/titles/families so
             # the low-latency first feasible solution is not seeded with repeats.
             hint_recipe_usage: Counter[int] = Counter()
@@ -4200,6 +4235,9 @@ def solve_meal_plan(
                                 total += int(r.get("calories", 0))
                                 break
                     res_plan.append(DayPlan(dayLabel=day_names[d], meals=meals, totalCalories=total))
+                selected_ids = [str(recipe.get("id") or "") for recipe in selected]
+                if any(slot >= len(selected_ids) or selected_ids[slot] != recipe_id for slot, recipe_id in fixed_slots.items()):
+                    return None, "Fixed meal assignments could not be preserved.", None
                 rough_est_cost = sum(int(r.get("_cost_est", 0)) for r in selected)
                 try:
                     grocery_output = _build_selected_grocery_output(

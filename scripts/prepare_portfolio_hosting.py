@@ -43,8 +43,19 @@ def main():
     output = hosting / "output"
     if output.exists():
         stamp = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%S%fZ")
-        output.rename(hosting / f"output-previous-{stamp}")
-    staged.rename(output)
+        shutil.copytree(output, hosting / f"output-previous-{stamp}")
+        # Windows editors may hold a watch handle on the output directory.
+        # Keep that directory, remove stale files, and replace only its contents.
+        for path in output.rglob("*"):
+            if path.is_symlink() or not path.resolve().is_relative_to(output.resolve()):
+                raise SystemExit("Hosting output must not contain links outside its directory.")
+        incoming = {path.relative_to(staged) for path in staged.rglob("*") if path.is_file()}
+        for path in output.rglob("*"):
+            if path.is_file() and path.relative_to(output) not in incoming:
+                path.unlink()
+        shutil.copytree(staged, output, dirs_exist_ok=True)
+    else:
+        staged.rename(output)
     print("Packaged web/dist as web/.vercel/output; previous artifacts retained locally.")
 
 

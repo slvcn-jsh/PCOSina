@@ -1,0 +1,220 @@
+{
+  "schemaVersion": 1,
+  "language": "en",
+  "mediaSha256": "91628c96aa34ac711e623d28ca70a8a0b534d2dd001b71e61999bd313f2683e3",
+  "durationSeconds": 160,
+  "kind": "verbatim-narration",
+  "method": "Local FFmpeg whisper.cpp base.en speech transcription of retained AAC; text compared with burned-in captions across the film; corrected names, palengke and a false recognition near 139 seconds. Queue-boundary overlaps removed. No voice or video regeneration.",
+  "reviewLimits": [
+    "No independent human listening or assistive-technology certification.",
+    "Timing is speech-recognition alignment checked against captioned frames, not original author cue data.",
+    "Narration only; no exhaustive non-speech sound audit or audio-description certification."
+  ],
+  "cues": [
+    {
+      "start": 0.0,
+      "end": 5.28,
+      "text": "Meal planning with PCOS sounds simple until one week has to fit real life."
+    },
+    {
+      "start": 5.28,
+      "end": 12.72,
+      "text": "Budget, time, restrictions, goals, and what is already at home all compete for the same seven days."
+    },
+    {
+      "start": 12.72,
+      "end": 15.92,
+      "text": "A low-cost meal may take too long to prepare."
+    },
+    {
+      "start": 15.92,
+      "end": 18.48,
+      "text": "A quick option may not fit the budget."
+    },
+    {
+      "start": 18.48,
+      "end": 19.988,
+      "text": "Choosing meals separately,"
+    },
+    {
+      "start": 19.988,
+      "end": 24.428,
+      "text": "does not automatically coordinate the whole week."
+    },
+    {
+      "start": 24.428,
+      "end": 27.888,
+      "text": "That is the problem PCOSina is built to organize."
+    },
+    {
+      "start": 27.888,
+      "end": 30.268,
+      "text": "One process for the whole week."
+    },
+    {
+      "start": 30.268,
+      "end": 35.548,
+      "text": "PCOSina starts with Mina's real planning context, her budget, available cooking time,"
+    },
+    {
+      "start": 35.548,
+      "end": 39.978,
+      "text": "dietary restrictions, goals, and pantry information."
+    },
+    {
+      "start": 39.978,
+      "end": 42.298,
+      "text": "Instead of treating these as separate choices,"
+    },
+    {
+      "start": 42.298,
+      "end": 46.098,
+      "text": "it brings them together as the inputs for one weekly plan."
+    },
+    {
+      "start": 46.098,
+      "end": 50.098,
+      "text": "Together, those details become one shared planning brief."
+    },
+    {
+      "start": 50.098,
+      "end": 52.578,
+      "text": "Then those inputs become structure."
+    },
+    {
+      "start": 52.578,
+      "end": 55.018,
+      "text": "Seven days, breakfast, lunch, and dinner,"
+    },
+    {
+      "start": 55.018,
+      "end": 59.658,
+      "text": "21 coordinated meal slots designed to work as one week."
+    },
+    {
+      "start": 59.967,
+      "end": 62.287,
+      "text": "Now the result becomes usable."
+    },
+    {
+      "start": 62.287,
+      "end": 66.967,
+      "text": "Mina can see the whole week, three meal slots per day."
+    },
+    {
+      "start": 66.967,
+      "end": 69.767,
+      "text": "From there, she can focus on one day,"
+    },
+    {
+      "start": 69.767,
+      "end": 72.867,
+      "text": "with breakfast, lunch, and dinner in view."
+    },
+    {
+      "start": 72.867,
+      "end": 75.367,
+      "text": "Open a planned meal to see its recipe,"
+    },
+    {
+      "start": 75.367,
+      "end": 78.167,
+      "text": "the ingredients it needs, and how to prepare it."
+    },
+    {
+      "start": 79.956,
+      "end": 85.556,
+      "text": "Before shopping, check pantry quantities, not just ingredient names."
+    },
+    {
+      "start": 85.556,
+      "end": 90.836,
+      "text": "The grocery list then guides what still needs buying."
+    },
+    {
+      "start": 90.836,
+      "end": 94.756,
+      "text": "That guidance leaves the screen and becomes real action."
+    },
+    {
+      "start": 94.756,
+      "end": 98.236,
+      "text": "Mina buys the remaining ingredients at the palengke."
+    },
+    {
+      "start": 98.236,
+      "end": 99.946,
+      "text": "Then comes home and prepares the meal."
+    },
+    {
+      "start": 99.946,
+      "end": 105.226,
+      "text": "The plan is no longer just a calendar. It is something she can actually follow."
+    },
+    {
+      "start": 105.226,
+      "end": 109.866,
+      "text": "The workflow continues after planning. Meals are logged as the week happens,"
+    },
+    {
+      "start": 109.866,
+      "end": 115.946,
+      "text": "progress becomes visible, and weekly review asks what worked and what did not."
+    },
+    {
+      "start": 115.946,
+      "end": 119.826,
+      "text": "Too expensive? That is useful feedback."
+    },
+    {
+      "start": 119.935,
+      "end": 122.935,
+      "text": "It can make budget a priority for the next plan."
+    },
+    {
+      "start": 124.435,
+      "end": 128.935,
+      "text": "Plan, Live, Reflect, Adjust, then Plan again."
+    },
+    {
+      "start": 128.935,
+      "end": 131.935,
+      "text": "Hard rules remove options that violate restrictions."
+    },
+    {
+      "start": 131.935,
+      "end": 134.935,
+      "text": "Machine learning may rank the remaining candidates."
+    },
+    {
+      "start": 134.935,
+      "end": 138.935,
+      "text": "CP-SAT optimization builds the coordinated weekly plan."
+    },
+    {
+      "start": 139.2,
+      "end": 141.9,
+      "text": "The week leads to recipes and shopping."
+    },
+    {
+      "start": 141.964,
+      "end": 144.964,
+      "text": "Real-life meals lead to progress and reflection."
+    },
+    {
+      "start": 146.084,
+      "end": 148.164,
+      "text": "So PCOSina connects the whole week"
+    },
+    {
+      "start": 148.164,
+      "end": 149.724,
+      "text": "into one practical process,"
+    },
+    {
+      "start": 149.724,
+      "end": 152.244,
+      "text": "helping the plan fit the life Mina is already living."
+    }
+  ]
+}

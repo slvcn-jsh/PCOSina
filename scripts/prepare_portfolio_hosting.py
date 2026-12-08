@@ -42,13 +42,15 @@ def main():
     )
     output = hosting / "output"
     if output.exists():
+        if output.is_symlink() or getattr(output.lstat(), "st_file_attributes", 0) & 0x400:
+            raise SystemExit("Hosting output must not be a symbolic link.")
+        for path in output.rglob("*"):
+            if path.is_symlink() or getattr(path.lstat(), "st_file_attributes", 0) & 0x400 or not path.resolve().is_relative_to(output.resolve()):
+                raise SystemExit("Hosting output must not contain links outside its directory.")
         stamp = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%S%fZ")
         shutil.copytree(output, hosting / f"output-previous-{stamp}")
         # Windows editors may hold a watch handle on the output directory.
         # Keep that directory, remove stale files, and replace only its contents.
-        for path in output.rglob("*"):
-            if path.is_symlink() or not path.resolve().is_relative_to(output.resolve()):
-                raise SystemExit("Hosting output must not contain links outside its directory.")
         incoming = {path.relative_to(staged) for path in staged.rglob("*") if path.is_file()}
         for path in output.rglob("*"):
             if path.is_file() and path.relative_to(output) not in incoming:

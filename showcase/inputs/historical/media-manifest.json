@@ -1,0 +1,110 @@
+{
+  "title": "PCOSina project presentation",
+  "preparedAtUtc": "2026-12-06T04:51:34.995040+00:00",
+  "source": {
+    "fileName": "PCOSINA_AVP_FINAL_MASTER_4K_CAPTIONED.mp4",
+    "bytes": 153203606,
+    "sha256": "e2d3bd79e440bccd379307e24c5da89d70ca5017c30a63249d8c42c3b5068b35",
+    "durationSeconds": 160.0,
+    "video": {
+      "codec": "h264",
+      "width": 3840,
+      "height": 2160,
+      "frameRate": "30/1",
+      "pixelFormat": "yuv420p"
+    },
+    "audio": {
+      "codec": "aac",
+      "sampleRateHz": 48000,
+      "channels": 2
+    },
+    "subtitleStreamCount": 0
+  },
+  "video": {
+    "url": "/demos/pcosina/media/pcosina-avp.mp4",
+    "bytes": 22880746,
+    "sha256": "91628c96aa34ac711e623d28ca70a8a0b534d2dd001b71e61999bd313f2683e3",
+    "fastStart": true,
+    "durationSeconds": 160.0,
+    "video": {
+      "codec": "h264",
+      "width": 1920,
+      "height": 1080,
+      "frameRate": "30/1",
+      "pixelFormat": "yuv420p"
+    },
+    "audio": {
+      "codec": "aac",
+      "sampleRateHz": 48000,
+      "channels": 2
+    },
+    "subtitleStreamCount": 0
+  },
+  "poster": {
+    "url": "/demos/pcosina/media/poster.jpg",
+    "sourceTimeSeconds": 64,
+    "width": 1920,
+    "height": 1080,
+    "bytes": 170708,
+    "sha256": "481d96b59aef83587b94ae8116d9ec08ab35ad0d2d96ec7450754caf1b6ea86a"
+  },
+  "captions": {
+    "burnedIn": true,
+    "verification": "Visible in sampled source and derivative frames",
+    "separateTrackAvailable": false,
+    "vttUrl": null
+  },
+  "audioVerification": {
+    "method": "Original AAC stream copied without re-encoding; encoded audio packet SHA256 compared",
+    "sourcePacketSha256": "9f585b3231b4326d07233793d679b2535f87a0ab73fbaab61accb05486bb6c12",
+    "outputPacketSha256": "9f585b3231b4326d07233793d679b2535f87a0ab73fbaab61accb05486bb6c12",
+    "match": true,
+    "spokenContentTranscribed": false
+  },
+  "writtenOverview": {
+    "url": "/demos/pcosina/transcript.html",
+    "kind": "written-overview",
+    "isVerbatimTranscript": false,
+    "stylesheetUrl": "/demos/pcosina/media/overview.css"
+  },
+  "processing": {
+    "tool": "ffmpeg version 9.0.2-full_build-www.gyan.dev Copyright (c) 2000-2026 the FFmpeg developers",
+    "videoEncoder": "libx264",
+    "preset": "slow",
+    "crf": 22,
+    "maxVideoBitrate": "1600k",
+    "bufferSize": "3200k",
+    "audio": "stream-copy",
+    "creativeChanges": false,
+    "masterModified": false
+  },
+  "review": {
+    "sampledSourceTimesSeconds": [
+      8,
+      24,
+      40,
+      56,
+      64,
+      72,
+      88,
+      104,
+      120,
+      136,
+      152,
+      153
+    ],
+    "observedContent": [
+      "Kitchen narrative scenes",
+      "Recorded Android profile, meal plan, grocery and progress screens",
+      "Hard-rule filtering, optional ML ranking and optimization explanation"
+    ],
+    "uiCaveat": "Edited recording documents the app version captured for this presentation; exact parity with today's Android build is not established by these samples.",
+    "claimsCaveat": "Sampled frames do not establish clinical outcomes. No exhaustive review or verbatim transcription of spoken claims was performed."
+  },
+  "durationSeconds": 160.0,
+  "width": 1920,
+  "height": 1080,
+  "captionMode": "burned-in",
+  "sourceFilename": "PCOSINA_AVP_FINAL_MASTER_4K_CAPTIONED.mp4",
+  "videoSha256": "91628c96aa34ac711e623d28ca70a8a0b534d2dd001b71e61999bd313f2683e3"
+}

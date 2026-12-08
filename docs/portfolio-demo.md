@@ -94,11 +94,11 @@ local configuration or set the equivalent build-time hosting variables:
 | `VITE_FIREBASE_API_KEY` | Registered Firebase web app API key |
 | `VITE_FIREBASE_PROJECT_ID` | Firebase project used by the backend |
 | `VITE_FIREBASE_APP_ID` | Registered Firebase web app ID |
-| `VITE_FIREBASE_APP_CHECK_SITE_KEY` | Public reCAPTCHA v3 App Check site key |
+| `VITE_FIREBASE_APP_CHECK_SITE_KEY` | Public reCAPTCHA Enterprise App Check site key |
 
 Enable Firebase Anonymous Authentication and register the deployed domain and
-web app with App Check. Add the exact preview origin to backend
-`PCOSINA_CORS_ORIGINS`, retaining any other required origins. Keep backend
+web app with reCAPTCHA Enterprise App Check. Add exact preview origins using
+`PCOSINA_CORS_EXTRA_ORIGINS`, retaining existing `PCOSINA_CORS_ORIGINS`. Keep backend
 Firebase authentication and App Check enforcement enabled. Deploy the updated
 backend as well as the frontend: meal replacement requires the protected
 `POST /recipes/swap-plan` endpoint in this change, in addition to existing
@@ -171,7 +171,14 @@ The external toolbar, isolated preview data, and development launcher are
 intentional web-only behavior. Their reviewed screen-parity metadata exception
 does not assert that every Android capability has an identical browser runtime.
 
-## Completed local verification
+## Historical local verification (earlier modified snapshot)
+
+The counts and browser observations below are historical, not a certificate for
+the current checkout. Later December 6 evidence records 91 web / 141 backend
+tests on another modified snapshot; a separate preparation record reports
+156 backend / 91 web checks. Their source identities and scopes differ.
+Current Phase 6 results and input identities belong in
+`docs/portfolio-showcase/PHASE6_PCOSINA_PRODUCER_ACCEPTANCE_REPORT.md`.
 
 - 70 web tests passed; TypeScript, production build, and shared design-contract
   checks passed. The full parallel web run still emits React `act` warnings in

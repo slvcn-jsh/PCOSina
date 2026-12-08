@@ -1,0 +1,22 @@
+{
+  "media/pcosina-avp.mp4": {
+    "origin": "public/demos/pcosina/media/pcosina-avp.mp4",
+    "bytes": 22880746,
+    "sha256": "91628c96aa34ac711e623d28ca70a8a0b534d2dd001b71e61999bd313f2683e3"
+  },
+  "media/poster.jpg": {
+    "origin": "public/demos/pcosina/media/poster.jpg",
+    "bytes": 170708,
+    "sha256": "481d96b59aef83587b94ae8116d9ec08ab35ad0d2d96ec7450754caf1b6ea86a"
+  },
+  "captures/pcosina-plan.webp": {
+    "origin": "public/images/pcosina-plan.webp",
+    "bytes": 105886,
+    "sha256": "f8dfbf9e46981930b3b332b1b5c36b9288ff5c9a12fccd57400fe14434d33ae4"
+  },
+  "captures/pcosina-grocery.webp": {
+    "origin": "public/images/pcosina-grocery.webp",
+    "bytes": 107414,
+    "sha256": "0f0f2ec8c5c5abe7c3f9db77d717dd1d649e239f1694a3ac7ff3eedd1c1575fd"
+  }
+}

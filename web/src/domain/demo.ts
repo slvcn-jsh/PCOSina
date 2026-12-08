@@ -3,7 +3,7 @@ import catalog from "./demo-recipes.json";
 import { defaultProfile } from "./profile";
 import type { GeneratePlanResponse, PantryEntry, RecipeDetail, UserProfile } from "../types";
 
-// Actual output captured from the current deterministic planner and catalog.
+// Historical actual solver output; original capture revision/catalog identity is unknown.
 // Only display dates/identifiers are rebased; meals, quantities and totals are preserved.
 export const demoRecipes: RecipeDetail[] = catalog.map((recipe) => ({
   ...recipe, sodiumMg: recipe.sodiumMg ?? undefined, sugarGrams: recipe.sugarGrams ?? undefined

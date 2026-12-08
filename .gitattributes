@@ -1,3 +1,52 @@
 *.pdf binary
 *.docx binary
 *.xlsx binary
+
+# Phase 7 LC7-03P: scoped producer-capsule byte policy (never normalize during hashing/validation).
+.gitattributes text eol=lf
+app/build.gradle.kts text eol=lf
+backend/main.py text eol=lf
+backend/domain/*.py text eol=lf
+backend/services/*.py text eol=lf
+backend/tests/test_app_check_enforcement.py text eol=lf
+backend/tests/test_meal_planner.py text eol=lf
+backend/tests/test_no_safe_plan_contract.py text eol=lf
+backend/tests/test_planner_response_contract.py text eol=lf
+backend/tests/test_portfolio_swap.py text eol=lf
+design-system/screen-parity.json text eol=lf
+scripts/pcosina_showcase.py text eol=lf
+scripts/prepare_portfolio_hosting.py text eol=lf
+scripts/test_pcosina_showcase.py text eol=lf
+scripts/test_prepare_portfolio_hosting.py text eol=lf
+showcase/inputs/*.json text eol=lf
+web/.env.example text eol=lf
+web/.gitignore text eol=lf
+web/index.html text eol=lf
+web/package.json text eol=lf
+web/package-lock.json text eol=lf
+web/tsconfig.json text eol=lf
+web/tsconfig.node.json text eol=lf
+web/vercel.json text eol=lf
+web/vite.config.ts text eol=lf
+web/public/_headers text eol=lf
+web/public/manifest.webmanifest text eol=lf
+web/public/service-worker.js text eol=lf
+web/src/*.css text eol=lf
+web/src/*.ts text eol=lf
+web/src/*.tsx text eol=lf
+web/src/domain/*.json text eol=lf
+web/src/domain/*.ts text eol=lf
+web/src/domain/*.tsx text eol=lf
+web/src/generated/design-tokens.css text eol=lf
+web/src/services/*.ts text eol=lf
+web/src/storage/*.ts text eol=lf
+web/src/test/*.ts text eol=lf
+
+# Binary media, captures, and UI image assets in the capsule
+showcase/inputs/media/*.mp4 binary
+showcase/inputs/media/*.jpg binary
+showcase/inputs/captures/*.webp binary
+web/public/images/*.png binary
+
+# Historical raw-byte originals (preserve exact CRLF bytes pinned in verification.json)
+showcase/inputs/historical/* -text

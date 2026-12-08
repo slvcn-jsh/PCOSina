@@ -1,0 +1,132 @@
+{
+  "current": {
+    "androidDeviceVerified": false,
+    "checks": [
+      {
+        "command": "npm test -- --run",
+        "directory": "web",
+        "status": "passed",
+        "testFiles": 16,
+        "testsPassed": 92,
+        "warnings": "Existing React act warnings in integration harness; no assertions suppressed."
+      },
+      {
+        "command": "npm run build",
+        "directory": "web",
+        "includes": [
+          "shared design contract",
+          "TypeScript",
+          "Vite production build"
+        ],
+        "status": "passed",
+        "warnings": "Existing minified JS chunk exceeds 500 kB warning threshold."
+      },
+      {
+        "command": "python -m pytest backend/tests/test_meal_planner.py backend/tests/test_app_check_enforcement.py backend/tests/test_portfolio_swap.py backend/tests/test_planner_response_contract.py backend/tests/test_no_safe_plan_contract.py -q -o cache_dir=output/phase6/pytest-cache",
+        "limits": "Disposable/mocked fixtures; no hosted auth exchange or fresh real-catalog browser plan.",
+        "status": "passed",
+        "testsPassed": 159,
+        "warnings": null
+      }
+    ],
+    "consumerIntakeVerified": false,
+    "followup": "Producer regression, repeat-assembly and actual package browser results are recorded separately in the Phase 6 acceptance report, bound to final manifest identity.",
+    "hostedLivePlanningVerified": false
+  },
+  "deployment": {
+    "deploymentPerformed": false,
+    "observedAt": null,
+    "observedDeployedRevision": null
+  },
+  "executedOn": "2026-12-08",
+  "gates": {
+    "FocusLoop-WebKit-transcript": "DOCUMENTED LIMITATION / PRESERVED: Windows WebKit link Tab traversal unverified; programmatic focus/Enter is separate evidence",
+    "P5-L01": "DEFERRED / DOCUMENTED LIMITATION / PRESERVED",
+    "P7-LINK": "OPEN / UNVERIFIED / RELEASE-BLOCKING",
+    "P7-LINUX": "OPEN / UNVERIFIED / RELEASE-BLOCKING"
+  },
+  "historical": {
+    "localRecords": [
+      {
+        "appliesToCurrentSnapshot": false,
+        "backendTests": 141,
+        "label": "earlier companion documentation",
+        "webTests": 70
+      },
+      {
+        "appliesToCurrentSnapshot": false,
+        "backendTests": 141,
+        "baseRevision": "18409993a0a40143c445badf39b36a8e00990558",
+        "date": "2026-12-06",
+        "webTests": 91,
+        "workingTree": "modified"
+      },
+      {
+        "appliesToCurrentSnapshot": false,
+        "backendTests": 156,
+        "baseRevisionPrefix": "adfd1ab",
+        "label": "isolated backend preparation record",
+        "preparedRevisionPrefix": "6ccdfbe",
+        "webTests": 91
+      }
+    ],
+    "remoteCI": {
+      "ci": {
+        "details": "Android build, design contract and backend smoke passed; connected instrumentation/UX failed with emulator missing, ML readiness failed.",
+        "run": "47617166533",
+        "status": "failure"
+      },
+      "coverage": {
+        "coveragePercent": 82,
+        "run": "47617166557",
+        "scope": "Selected remote backend job only.",
+        "status": "success",
+        "testsPassed": 510
+      },
+      "goLive": {
+        "details": "Missing reason feedback summary artifact.",
+        "run": "47617166550",
+        "status": "failure"
+      },
+      "renderWrapper": {
+        "configured": false,
+        "deploymentProven": false,
+        "run": "47617166509",
+        "workflowStatus": "success"
+      },
+      "revision": "16750e8ecb2d965b98ae64ae5a8f7e5eb652ad45",
+      "source": "Phase 6A readiness observation; not rerun or re-certified by this producer assignment"
+    },
+    "retainedInputs": {
+      "media-manifest.json": {
+        "bytes": 3480,
+        "sha256": "f0d92203e4c06b7893c2bf95c0f60a0826fdcf224d2f336807f6ee7aab8044ca"
+      },
+      "overview.html": {
+        "bytes": 2760,
+        "sha256": "a7feacf10724e93fae417f7eb27054b5b1629a9939f2b078acb6386205c72903"
+      },
+      "preview-verification.json": {
+        "bytes": 3820,
+        "sha256": "1719cf5090a84e14812a225d1b30e662ea8af4764ca3ce3f106d58be771f4c28"
+      }
+    },
+    "staticHTTP": {
+      "backendHealth": "12-second client timeout",
+      "limit": "Static observation only; no authenticated plan, deployment identity or service availability certification.",
+      "observedAt": "2026-12-07T16:05:33Z",
+      "portfolioAndCompanion": "HTTP 200 with expected framing headers in readiness observation"
+    }
+  },
+  "limitations": [
+    "Historical capture methods/build/date and saved-fixture capture-time solver/catalog/profile lineage remain unknown.",
+    "Component-level redistribution rights and exact individual engineering responsibilities await owner evidence.",
+    "Narration transcript and VTT reconstructed locally from audio/captions; independent listening, full sound audit and screen-reader certification remain pending.",
+    "Repository visibility verified public via GitHub API on 2026-12-08. Public source links identify the baseline; this exact modified producer input capsule is uncommitted and unpublished.",
+    "No clinical, adoption or guaranteed-retail-price claim."
+  ],
+  "projectSlug": "pcosina",
+  "schemaVersion": 1,
+  "scope": "Current local browser/backend regressions; historical media and CI kept separate. No consumer intake, device or public deployment certification.",
+  "timezone": "Asia/Manila"
+}
